@@ -73,7 +73,7 @@ export default async function Page({ params }: Props) {
         </section>
         <section>
           <h2>In your syllabus</h2>
-          <ul>{places.map(p => <li key={p}>{p}</li>)}</ul>
+          {places.length ? <ul>{places.map(p => <li key={p}>{p}</li>)}</ul> : <p>This one is an extra. No syllabus names it, but it belongs with the other topics on {info.category.toLowerCase()}.</p>}
         </section>
       </div>
       <section className="programs">

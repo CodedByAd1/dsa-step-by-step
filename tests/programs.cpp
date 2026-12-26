@@ -9,9 +9,11 @@
 #include <iostream>
 #include <limits>
 #include <map>
+#include <memory>
 #include <queue>
 #include <random>
 #include <set>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -46,11 +48,129 @@ namespace kd1 {
 namespace kd2 {
 #include "../src/topics/k-d-tree/optimized.cpp"
 }
+namespace bubble1 {
+#include "../src/topics/bubble-sort/readable.cpp"
+}
+namespace bubble2 {
+#include "../src/topics/bubble-sort/optimized.cpp"
+}
+namespace cocktail1 {
+#include "../src/topics/cocktail-sort/readable.cpp"
+}
+namespace cocktail2 {
+#include "../src/topics/cocktail-sort/optimized.cpp"
+}
+namespace selection1 {
+#include "../src/topics/selection-sort/readable.cpp"
+}
+namespace selection2 {
+#include "../src/topics/selection-sort/optimized.cpp"
+}
+namespace insertion1 {
+#include "../src/topics/insertion-sort/readable.cpp"
+}
+namespace insertion2 {
+#include "../src/topics/insertion-sort/optimized.cpp"
+}
+namespace shell1 {
+#include "../src/topics/shell-sort/readable.cpp"
+}
+namespace shell2 {
+#include "../src/topics/shell-sort/optimized.cpp"
+}
+namespace hoare1 {
+#include "../src/topics/quick-sort-hoare-partition/readable.cpp"
+}
+namespace hoare2 {
+#include "../src/topics/quick-sort-hoare-partition/optimized.cpp"
+}
+namespace randomized1 {
+#include "../src/topics/randomized-quick-sort/readable.cpp"
+}
+namespace randomized2 {
+#include "../src/topics/randomized-quick-sort/optimized.cpp"
+}
+namespace three1 {
+#include "../src/topics/three-way-quick-sort/readable.cpp"
+}
+namespace three2 {
+#include "../src/topics/three-way-quick-sort/optimized.cpp"
+}
+namespace heap1 {
+#include "../src/topics/heap-sort/readable.cpp"
+}
+namespace heap2 {
+#include "../src/topics/heap-sort/optimized.cpp"
+}
+namespace counting1 {
+#include "../src/topics/counting-sort/readable.cpp"
+}
+namespace counting2 {
+#include "../src/topics/counting-sort/optimized.cpp"
+}
+namespace radix1 {
+#include "../src/topics/radix-sort/readable.cpp"
+}
+namespace radix2 {
+#include "../src/topics/radix-sort/optimized.cpp"
+}
+namespace bucket1 {
+#include "../src/topics/bucket-sort/readable.cpp"
+}
+namespace tree1 {
+#include "../src/topics/tree-sort/readable.cpp"
+}
+namespace timsort1 {
+#include "../src/topics/timsort/readable.cpp"
+}
+namespace introsort1 {
+#include "../src/topics/introsort/readable.cpp"
+}
+namespace introsort2 {
+#include "../src/topics/introsort/optimized.cpp"
+}
+namespace external1 {
+#include "../src/topics/external-merge-sort/readable.cpp"
+}
+namespace external2 {
+#include "../src/topics/external-merge-sort/optimized.cpp"
+}
 #undef main
 
 #define CHECK(x) do { if (!(x)) { std::cerr << "failed at line " << __LINE__ << ": " #x "\n"; std::exit(1); } } while (0)
 std::mt19937 rng(7);
 int pick(int low, int high) { return std::uniform_int_distribution<int>(low, high)(rng); }
+
+using List = std::vector<int>;
+const std::vector<std::pair<std::string, std::function<void(List&)>>> sorts = {
+    {"bubble-sort readable", [](List& b) { bubble1::bubbleSort(b); }},
+    {"bubble-sort optimized", [](List& b) { bubble2::bubbleSort(b); }},
+    {"cocktail-sort readable", [](List& b) { cocktail1::cocktailSort(b); }},
+    {"cocktail-sort optimized", [](List& b) { cocktail2::cocktailSort(b); }},
+    {"selection-sort readable", [](List& b) { selection1::selectionSort(b); }},
+    {"selection-sort optimized", [](List& b) { selection2::selectionSort(b); }},
+    {"insertion-sort readable", [](List& b) { insertion1::insertionSort(b); }},
+    {"insertion-sort optimized", [](List& b) { insertion2::insertionSort(b); }},
+    {"shell-sort readable", [](List& b) { shell1::shellSort(b); }},
+    {"shell-sort optimized", [](List& b) { shell2::shellSort(b); }},
+    {"quick-sort-hoare-partition readable", [](List& b) { hoare1::quickSort(b, 0, (int)b.size() - 1); }},
+    {"quick-sort-hoare-partition optimized", [](List& b) { hoare2::quickSort(b, 0, (int)b.size() - 1); }},
+    {"randomized-quick-sort readable", [](List& b) { randomized1::quickSort(b, 0, (int)b.size() - 1); }},
+    {"randomized-quick-sort optimized", [](List& b) { randomized2::quickSort(b, 0, (int)b.size() - 1); }},
+    {"three-way-quick-sort readable", [](List& b) { three1::quickSort(b, 0, (int)b.size() - 1); }},
+    {"three-way-quick-sort optimized", [](List& b) { three2::quickSort(b, 0, (int)b.size() - 1); }},
+    {"heap-sort readable", [](List& b) { heap1::heapSort(b); }},
+    {"heap-sort optimized", [](List& b) { heap2::heapSort(b); }},
+    {"counting-sort readable", [](List& b) { b = counting1::countingSort(b); }},
+    {"counting-sort optimized", [](List& b) { counting2::countingSort(b); }},
+    {"radix-sort readable", [](List& b) { radix1::radixSort(b); }},
+    {"radix-sort optimized", [](List& b) { radix2::radixSort(b); }},
+    {"bucket-sort readable", [](List& b) { bucket1::bucketSort(b); }},
+    {"tree-sort readable", [](List& b) { tree1::treeSort(b); }},
+    {"timsort readable", [](List& b) { timsort1::timSort(b); }},
+    {"introsort readable", [](List& b) { introsort1::introSort(b); }},
+    {"introsort optimized", [](List& b) { introsort2::introSort(b); }},
+};
 
 int checkTree(avl::Node* n, long low, long high) {
     if (!n) return 0;
@@ -77,6 +197,45 @@ int main() {
         merge1::mergeSort(m1, 0, (int)a.size() - 1);
         merge2::mergeSort(m2);
         CHECK(q1 == want && q2 == want && m1 == want && m2 == want);
+    }
+    for (int t = 0; t < 2000; t++) {
+        // Mostly short lists, and now and then a long one, some of them made of sorted parts.
+        List a(t % 50 ? pick(0, 90) : pick(500, 3000));
+        for (int& v : a) v = t % 3 ? pick(-50, 5000) : pick(0, 2);
+        if (t % 7 == 0) std::sort(a.begin(), a.end());
+        if (t % 11 == 0) std::sort(a.rbegin(), a.rend());
+        if (t % 5 == 0) for (size_t from = 0; from < a.size();) {
+            size_t to = std::min(a.size(), from + pick(1, 200));
+            std::sort(a.begin() + from, a.begin() + to);
+            from = to;
+        }
+        for (auto& [name, sort] : sorts) {
+            List b = a;
+            if (name.rfind("radix", 0) == 0) for (int& v : b) v = std::abs(v);
+            List want = b;
+            std::sort(want.begin(), want.end());
+            sort(b);
+            if (b != want) std::cerr << name << " gave a wrong answer\n";
+            CHECK(b == want);
+        }
+        if (t % 4 == 0) for (size_t memory : {3, 4, 10}) {
+            std::stringstream in1, in2, out1, out2;
+            for (int v : a) { in1 << v << ' '; in2 << v << ' '; }
+            external1::externalSort(in1, out1, memory);
+            external2::externalSort(in2, out2, memory);
+            List want = a, got;
+            std::sort(want.begin(), want.end());
+            for (int v; out1 >> v;) got.push_back(v);
+            CHECK(got == want && out1.str() == out2.str());
+        }
+    }
+    {
+        List big = {2147483647, 0, 2147483647, 1000000000, 7};
+        List b = big, c = big;
+        radix1::radixSort(b);
+        radix2::radixSort(c);
+        std::sort(big.begin(), big.end());
+        CHECK(b == big && c == big);
     }
     for (int t = 0; t < 100; t++) {
         avl::Node* root = nullptr;

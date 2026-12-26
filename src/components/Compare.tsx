@@ -1,5 +1,5 @@
 'use client'
-import { use, useCallback, useMemo, useState } from 'react'
+import { startTransition, use, useCallback, useMemo, useState } from 'react'
 import { groups, topics } from '../data/registry.ts'
 import type { Box, Frame, Topic } from '../engine/types.ts'
 import { Controls } from './Controls.tsx'
@@ -13,10 +13,13 @@ const nameOf = (slug: string) => topics.find(t => t.slug === slug)!.name
 
 export function Compare() {
   const group = groups[0] // shortcut: one group exists so far, add a group picker with the second
-  const [slugs, setSlugs] = useState([group.slugs[0], group.slugs[1]])
+  const [slugs, setSlugs] = useState(['quick-sort-lomuto-partition', 'merge-sort'])
   const pair = [use(loadTopic(slugs[0])), use(loadTopic(slugs[1]))]
   const small = useSmall()
-  const [input, setInput] = useState(pair[0].start)
+  const [chosen, setInput] = useState(pair[0].start)
+  // Some pictures have room for fewer numbers than others, and both sides must get the same list.
+  const max = Math.min(...pair.map(t => (small ? t.input.phoneMax : t.input.max)))
+  const input = useMemo(() => (chosen.length > max ? chosen.slice(0, max) : chosen), [chosen, max])
   const runs = useMemo(() => pair.map(t => t.run(input)), [pair[0], pair[1], input])
   const play = usePlayback(Math.max(...runs.map(r => r.length)))
   const most: Record<string, number> = {}
@@ -28,7 +31,7 @@ export function Compare() {
 
   return (
     <section className="compare" aria-label="Comparison">
-      <InputPanel topic={pair[0]} value={input} onChange={restart} max={small ? pair[0].input.phoneMax : pair[0].input.max} />
+      <InputPanel topic={pair[0]} value={input} onChange={restart} max={max} />
       <div className="pair">{pair.map((topic, side) => (
         <Side
           key={side} topic={topic} run={runs[side]} at={play.at} glide={play.glide} playing={play.playing} most={most}
@@ -38,8 +41,11 @@ export function Compare() {
               // Choosing the one already on the other side swaps them.
               if (e.target.value === slugs[1 - side]) next[1 - side] = slugs[side]
               next[side] = e.target.value
-              setSlugs(next)
-              play.restart(false)
+              // The page stays as it is while the other algorithm downloads.
+              startTransition(() => {
+                setSlugs(next)
+                play.restart(false)
+              })
             }}>
               {group.slugs.map(s => <option key={s} value={s}>{nameOf(s)}</option>)}
             </select>

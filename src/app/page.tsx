@@ -2,17 +2,17 @@ import Link from 'next/link'
 import { Picture } from '../components/Picture.tsx'
 import { Skyline } from '../components/Skyline.tsx'
 import { TopicBrowser } from '../components/TopicBrowser.tsx'
-import { ready } from '../data/registry.ts'
+import { featured } from '../data/registry.ts'
 import type { About, Topic } from '../engine/types.ts'
 
 const box = { w: 360, h: 230 }
 
 export default async function Home() {
-  const tiles = await Promise.all(ready.map(async slug => {
+  const tiles = await Promise.all(featured.map(async slug => {
     const topic: Topic = (await import(`../topics/${slug}/algo.ts`)).default
     const { about } = (await import(`../topics/${slug}/about.ts`)) as { about: About }
     // A moment well into the run shows what the topic is about better than its first step.
-    const moment = slug === 'merge-sort' ? 0.86 : 0.62
+    const moment = slug === 'merge-sort' ? 0.86 : slug === 'radix-sort' ? 0.22 : 0.62
     const frames = topic.run(slug === 'k-d-tree' ? { ...topic.start, query: [68, 47] } : topic.start)
     const frame = frames[Math.floor(frames.length * moment)]
     return { slug, title: topic.title, idea: about.idea, shapes: topic.draw(frame.state, box) }

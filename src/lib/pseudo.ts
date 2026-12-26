@@ -1,7 +1,7 @@
 /** k: control word, f: function, v: variable, n: number, c: comment, '': plain words. */
 export type Token = [text: string, kind: '' | 'k' | 'f' | 'v' | 'n' | 'c']
 
-const CONTROL = new Set(['if', 'else', 'while', 'return', 'swap', 'skip'])
+const CONTROL = new Set(['if', 'else', 'while', 'repeat', 'return', 'swap', 'skip'])
 
 /** Splits pseudocode into coloured parts. A name is a variable if a function receives it, a line sets it, it is alone in brackets, or it is one letter. */
 export function colour(lines: string[]): Token[][] {

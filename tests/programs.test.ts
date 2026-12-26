@@ -12,15 +12,15 @@ const opts = { cwd: root, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } 
 mkdirSync(new URL('.cache/bin/', root), { recursive: true })
 
 const words = (s: string) => s.trim().split(/\s+/).join(' ')
-// What each program prints when a student runs it as shown.
+// What each program prints when a student runs it as shown. The sorts all print the same list.
 const prints: Record<string, { py: string; cpp: string; optimized?: string }> = {
-  'quick-sort-lomuto-partition': { py: '[8, 17, 25, 42, 68, 91]', cpp: '8 17 25 42 68 91' },
-  'merge-sort': { py: '[8, 17, 25, 42, 68, 91]', cpp: '8 17 25 42 68 91' },
   'avl-tree': { py: 'True False', cpp: 'found missing' },
   'dijkstra-heap-version': { py: "7 ['A', 'C', 'D']", cpp: '7 0 2 3' },
   'longest-common-subsequence': { py: 'ONE', cpp: 'ONE', optimized: '3' },
   'k-d-tree': { py: '(81, 35)', cpp: '81 35' },
+  'external-merge-sort': { py: "['8', '17', '25', '42', '68', '91']", cpp: '8 17 25 42 68 91' },
 }
+const sorted = { py: '[8, 17, 25, 42, 68, 91]', cpp: '8 17 25 42 68 91' }
 
 async function build(source: string, out: string) {
   const flags = ['-std=c++17', '-Wall', '-Wextra', '-Werror', ...(out.endsWith('all.exe') ? ['-Wno-return-type', '-Wno-unused-function', '-O1'] : ['-O0'])]
@@ -35,7 +35,7 @@ test('programs', { concurrency: 6 }, async t => {
   ]
   for (const slug of ready) for (const version of ['readable', 'optimized'] as const) {
     const base = `src/topics/${slug}/${version}`
-    const want = prints[slug]
+    const want = prints[slug] ?? sorted
     if (existsSync(new URL(`${base}.py`, root))) {
       jobs.push(t.test(`${base}.py runs as shown`, async () => assert.equal(words((await sh('python', [`${base}.py`], opts)).stdout), (version === 'optimized' && want.optimized) || want.py)))
     }

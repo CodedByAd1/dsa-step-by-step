@@ -30,11 +30,16 @@ export function NumbersInput({ value, onChange, min, max, heading }: Props<numbe
   const [text, setText] = useState(value.join(', '))
   const [problem, setProblem] = useState('')
   const [order, setOrder] = useState<Order>('random')
+  const [shown, setShown] = useState(value)
+  // The list can change from outside too: Compare shortens it for a picture with less room.
+  if (value !== shown) {
+    setShown(value)
+    setText(value.join(', '))
+    setProblem('')
+  }
   const make = (n: number, o: Order) => {
     const next = numbers(n, o)
     setOrder(o)
-    setText(next.join(', '))
-    setProblem('')
     onChange(next)
   }
   const orders: [Order, string][] = [['random', 'Random'], ['nearly', 'Nearly sorted'], ['reversed', 'Reversed'], ['repeats', 'Many repeats']]

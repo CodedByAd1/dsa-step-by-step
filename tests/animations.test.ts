@@ -4,8 +4,24 @@ import assert from 'node:assert/strict'
 import { graph, numbers, points, pickInt, type Order, type Rnd } from '../src/engine/random.ts'
 import type { Frame, Topic } from '../src/engine/types.ts'
 import type { BarsState } from '../src/engine/bars.ts'
-import quick from '../src/topics/quick-sort-lomuto-partition/algo.ts'
+import bubble from '../src/topics/bubble-sort/algo.ts'
+import cocktail from '../src/topics/cocktail-sort/algo.ts'
+import selection from '../src/topics/selection-sort/algo.ts'
+import insertion from '../src/topics/insertion-sort/algo.ts'
+import shell from '../src/topics/shell-sort/algo.ts'
 import merge from '../src/topics/merge-sort/algo.ts'
+import quick from '../src/topics/quick-sort-lomuto-partition/algo.ts'
+import hoare from '../src/topics/quick-sort-hoare-partition/algo.ts'
+import randomized from '../src/topics/randomized-quick-sort/algo.ts'
+import threeWay from '../src/topics/three-way-quick-sort/algo.ts'
+import heap from '../src/topics/heap-sort/algo.ts'
+import counting from '../src/topics/counting-sort/algo.ts'
+import radix from '../src/topics/radix-sort/algo.ts'
+import bucket from '../src/topics/bucket-sort/algo.ts'
+import tree from '../src/topics/tree-sort/algo.ts'
+import tim from '../src/topics/timsort/algo.ts'
+import intro from '../src/topics/introsort/algo.ts'
+import external from '../src/topics/external-merge-sort/algo.ts'
 import avl, { type Op } from '../src/topics/avl-tree/algo.ts'
 import dijkstra from '../src/topics/dijkstra-heap-version/algo.ts'
 import lcs from '../src/topics/longest-common-subsequence/algo.ts'
@@ -38,35 +54,100 @@ function checkSteps(topic: Topic, frames: Frame<any>[], sizes = [{ w: 336, h: to
 }
 const some = <T>(frames: T[]) => (frames.length < 12 ? frames : [frames[0], ...frames.filter((_, i) => i % Math.ceil(frames.length / 10) === 0), frames.at(-1)!])
 
-for (const [topic, line] of [[quick, 10], [merge, 11]] as const) {
+/** Lines that compare two numbers. Where one line covers a whole method, such as a call to insertion sort, the list is empty. */
+const compares: [Topic<number[], any>, number[]][] = [
+  [bubble, [4]], [cocktail, [5, 9]], [selection, [4]], [insertion, [4]], [shell, [6]], [merge, [11]], [quick, [10]], [hoare, [10, 11]], [randomized, [12]],
+  [threeWay, [6, 9]], [heap, [9, 10]], [counting, []], [radix, []], [bucket, []], [tree, [7]], [tim, []], [intro, []], [external, []],
+]
+/** Sorts that promise to keep equal numbers in their first order. */
+const stable = new Set<Topic>([bubble, cocktail, insertion, merge, counting, radix, bucket, tree, tim, external])
+const small = [{ w: 336, h: 165 }, { w: 421, h: 145 }] // the smallest pictures on the Compare page
+
+for (const [topic, lines] of compares) {
   test(`${topic.slug} sorts, and never marks a number as final too early`, () => {
     const rnd = seeded(1)
-    for (let t = 0; t < 400; t++) {
+    const { min, max } = topic.input
+    for (let t = 0; t < 240; t++) {
       const order = (['random', 'nearly', 'reversed', 'repeats'] as Order[])[t % 4]
-      const a = numbers(pickInt(2, 40, rnd), order, rnd)
+      const a = numbers(t < 12 ? min : pickInt(min, max, rnd), order, rnd)
       const sorted = a.slice().sort((x, y) => x - y)
       const frames = topic.run(a)
+      const all = a.map((v, id) => `${id}:${v}`).join()
+      let before = 0
       for (const f of frames) {
         const bars = (f.state as BarsState).bars
+        assert.equal(bars.map(b => `${b.id}:${b.v}`).join(), all, 'a number is missing or changed')
         assert.equal(new Set(bars.map(b => `${b.slot},${b.lane}`)).size, a.length, 'two bars share a place')
         for (const b of bars) if (b.tone === 'done') assert.equal(b.v, sorted[b.slot])
+        const made = f.counts.Comparisons ?? 0
+        assert.ok(made === before || made === before + 1, 'one step made several comparisons')
+        if (made > before) assert.ok(bars.some(b => b.tone === 'look' || (topic === hoare && b.tone === 'focus')), 'a comparison lights nothing up')
+        before = made
       }
       const last = (frames.at(-1)!.state as BarsState).bars.slice().sort((p, q) => p.slot - q.slot)
       assert.deepEqual(last.map(b => b.v), sorted)
-      assert.ok(last.every(b => b.tone === 'done'))
-      assert.equal(frames.at(-1)!.counts.Comparisons, frames.filter(f => f.line === line).length)
+      assert.ok(last.every((b, slot) => b.tone === 'done' && b.slot === slot))
+      if (stable.has(topic)) last.forEach((b, i) => i && assert.ok(last[i - 1].v < b.v || last[i - 1].id < b.id, 'equal numbers changed places'))
+      if (lines.length) assert.equal(frames.at(-1)!.counts.Comparisons, frames.filter(f => lines.includes(f.line)).length)
       if (t < 40) checkSteps(topic, some(frames))
+      if (t < 40 && topic !== external) checkSteps(topic, some(frames), small)
     }
     checkSteps(topic, topic.run(topic.start))
   })
 }
 
-test('comparison counts match the known formulas', () => {
+test('sorting work matches the known formulas', () => {
   const up = Array.from({ length: 20 }, (_, i) => i + 1)
-  assert.equal(quick.run(up).at(-1)!.counts.Comparisons, (20 * 19) / 2) // sorted input is the worst case
-  assert.equal(quick.run(Array(15).fill(7)).at(-1)!.counts.Comparisons, (15 * 14) / 2) // so are equal numbers
-  assert.equal(merge.run(up.slice(0, 16)).at(-1)!.counts.Comparisons, 32) // n/2 * log2(n), its best case
-  assert.equal(merge.run(up.slice(0, 16)).at(-1)!.counts.Writes, 2 * 16 * 4)
+  const down = up.slice().reverse()
+  const same = Array(15).fill(7)
+  const work = (topic: Topic<number[], any>, a: number[]) => {
+    const { Comparisons: c, Writes: w } = topic.run(a).at(-1)!.counts
+    return [c, w]
+  }
+  const pairs = (n: number) => (n * (n - 1)) / 2
+  assert.equal(work(quick, up)[0], pairs(20)) // sorted input is the worst case
+  assert.equal(work(quick, same)[0], pairs(15)) // so are equal numbers
+  assert.deepEqual(work(merge, up.slice(0, 16)), [32, 2 * 16 * 4]) // n/2 * log2(n), its best case
+  assert.deepEqual(work(bubble, up), [19, 0])
+  assert.deepEqual(work(bubble, down), [pairs(20), 2 * pairs(20)])
+  assert.deepEqual(work(cocktail, up), [19 + 18, 0])
+  assert.deepEqual(work(cocktail, down), [pairs(20), 2 * pairs(20)])
+  assert.deepEqual(work(selection, up), [pairs(20), 2 * 19])
+  assert.deepEqual(work(selection, down), [pairs(20), 2 * 19])
+  assert.deepEqual(work(insertion, up), [19, 19])
+  assert.deepEqual(work(insertion, down), [pairs(20), pairs(20) + 19])
+  assert.deepEqual(work(threeWay, same), [2 * 14, 0]) // one round, two checks each
+  assert.deepEqual(work(tree, up), [pairs(20), 40])
+  assert.deepEqual(work(tim, up), [19, 0]) // one run, nothing to merge
+  assert.deepEqual(work(tim, down), [19, 20]) // one falling run, turned round
+  assert.deepEqual(work(counting, up), [0, 20])
+  assert.deepEqual(counting.run(up).at(-1)!.counts['Count updates'], 20 + 19 + 20)
+  assert.deepEqual(work(radix, up), [0, 2 * 2 * 20])
+  assert.ok(work(intro, up)[0] < work(quick, up)[0], 'introsort should escape the worst case of quick sort')
+  // 27 numbers make 7 runs, then 3, then 1. Run 7 waits out one round, and its 3 numbers are not read then.
+  const disk = external.run(Array.from({ length: 27 }, (_, i) => 90 - i)).at(-1)!.counts
+  assert.deepEqual(disk, { 'Disk reads': 27 + 24 + 27, 'Disk writes': 27 + 24 + 27 })
+})
+
+test('heap sort builds a heap, and introsort uses all three methods', () => {
+  const rnd = seeded(6)
+  for (let t = 0; t < 200; t++) {
+    const frames = heap.run(numbers(pickInt(2, 31, rnd), t % 2 ? 'random' : 'repeats', rnd))
+    const { bars } = frames.find(f => f.line === 3)!.state
+    const at = bars.slice().sort((p, q) => p.slot - q.slot).map(b => b.v)
+    at.forEach((v, i) => i && assert.ok(at[(i - 1) >> 1] >= v, 'a child is larger than its parent'))
+  }
+  const notes = intro.run(intro.start).map(f => f.note).join(' ')
+  assert.match(notes, /Switch to heap sort/)
+  assert.match(notes, /Insertion sort is fastest/)
+  assert.match(notes, /Swap the pivot/)
+})
+
+test('external merge sort never holds more than 4 numbers in memory', () => {
+  const rnd = seeded(7)
+  for (let t = 0; t < 200; t++) for (const f of external.run(numbers(pickInt(2, 27, rnd), 'random', rnd))) {
+    assert.ok(f.state.bars.filter(b => b.lane === 1).length <= 4)
+  }
 })
 
 test('AVL tree keeps order and balance after every operation', () => {
