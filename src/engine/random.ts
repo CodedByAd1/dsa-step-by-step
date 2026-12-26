@@ -83,3 +83,11 @@ export function points(n: number, dims: number, rnd: Rnd = Math.random) {
     shuffle(Array.from({ length: n }, (_, i) => Math.round(5 + ((i + 0.5) * 90) / n)), rnd))
   return Array.from({ length: n }, (_, i) => axes.map(a => a[i]))
 }
+
+/** A number from 0 to 1 that looks random, but is always the same for the same key. */
+export function chance(key: number) {
+  let t = Math.imul(key + 41, 0x9e3779b1)
+  t = Math.imul(t ^ (t >>> 15), 0x85ebca6b)
+  t = Math.imul(t ^ (t >>> 13), 0xc2b2ae35)
+  return ((t ^ (t >>> 16)) >>> 0) / 2 ** 32
+}

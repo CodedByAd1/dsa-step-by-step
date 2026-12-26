@@ -5,7 +5,7 @@ type Num = 'x' | 'y' | 'x2' | 'y2' | 'w' | 'h' | 'r' | 'size' | 'width' | 'alpha
 type Live = Shape & Record<Num, number> & { fill: Rgb; ink: Rgb }
 
 const NUMS: Num[] = ['x', 'y', 'x2', 'y2', 'w', 'h', 'r', 'size', 'width', 'alpha']
-const TONES: Tone[] = ['idle', 'dim', 'look', 'move', 'focus', 'done', 'ink', 'soft', 'line', 'sheet']
+const TONES: Tone[] = ['idle', 'dim', 'look', 'move', 'focus', 'done', 'ink', 'soft', 'line', 'sheet', 'red', 'black']
 
 /** Reads #rrggbb, and #rgb because the build shortens colours when it can. */
 export const toRgb = (hex: string): Rgb => {

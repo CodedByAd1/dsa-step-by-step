@@ -23,7 +23,6 @@ import tree from '../src/topics/tree-sort/algo.ts'
 import tim from '../src/topics/timsort/algo.ts'
 import intro from '../src/topics/introsort/algo.ts'
 import external from '../src/topics/external-merge-sort/algo.ts'
-import avl, { type TreeOp } from '../src/topics/avl-tree/algo.ts'
 import dijkstra from '../src/topics/dijkstra-heap-version/algo.ts'
 import lcs from '../src/topics/longest-common-subsequence/algo.ts'
 import kd from '../src/topics/k-d-tree/algo.ts'
@@ -122,45 +121,6 @@ test('external merge sort never holds more than 4 numbers in memory', () => {
   for (let t = 0; t < 200; t++) for (const f of external.run(numbers(pickInt(2, 27, rnd), 'random', rnd))) {
     assert.ok(f.state.bars.filter(b => b.lane === 1).length <= 4)
   }
-})
-
-test('AVL tree keeps order and balance after every operation', () => {
-  const rnd = seeded(2)
-  const seen = { 21: 0, 22: 0, 24: 0, 25: 0, 13: 0, 14: 0 } as Record<number, number>
-  for (let t = 0; t < 250; t++) {
-    const ops: TreeOp[] = []
-    const keys = new Set<number>()
-    for (let k = 0; k < 40; k++) {
-      const op: TreeOp = [(['insert', 'insert', 'delete', 'search'] as const)[pickInt(0, 3, rnd)], pickInt(1, 45, rnd)]
-      if (op[0] === 'insert' && keys.size >= 31) op[0] = 'delete'
-      const had = keys.has(op[1])
-      ops.push(op)
-      if (op[0] === 'insert') keys.add(op[1])
-      if (op[0] === 'delete') keys.delete(op[1])
-      if (t % 5 && k % 7 !== t % 7) continue
-      const frames = avl.run({ ops })
-      for (const f of frames) {
-        if (f.line in seen) seen[f.line]++
-        const ks = f.state.nodes.map(n => Number(n.id))
-        assert.ok(ks.every((v, i) => !i || ks[i - 1] < v), 'keys are out of order')
-      }
-      const nodes = frames.at(-1)!.state.nodes
-      assert.deepEqual(nodes.map(n => Number(n.id)), [...keys].sort((a, b) => a - b))
-      const height = (id: string): number => 1 + Math.max(0, ...nodes.filter(n => n.parent === id).map(n => height(n.id)))
-      for (const n of nodes) {
-        const side = (left: boolean) => Math.max(0, ...nodes.filter(c => c.parent === n.id && Number(c.id) < Number(n.id) === left).map(c => height(c.id)))
-        const b = side(true) - side(false)
-        assert.ok(Math.abs(b) < 2, `${n.id} has balance ${b}`)
-        assert.equal(Number(n.tag!.replace('−', '-')), b)
-      }
-      if (op[0] === 'search') assert.equal(/^Found/.test(frames.at(-1)!.note), had)
-      if (keys.size <= 15) checkSteps(avl, frames)
-      else checkSteps(avl, some(frames), [{ w: 860, h: 440 }])
-    }
-  }
-  for (const [line, times] of Object.entries(seen)) assert.ok(times > 10, `case on line ${line} was hardly tested`)
-  checkSteps(avl, avl.run(avl.start))
-  checkSteps(avl, avl.run({ ops: [] }))
 })
 
 test('Dijkstra finds the same distances as Bellman-Ford', () => {

@@ -1,5 +1,5 @@
 /** What a colour means. Each one means the same thing on every page. */
-export type Tone = 'idle' | 'dim' | 'look' | 'move' | 'focus' | 'done' | 'ink' | 'soft' | 'line' | 'sheet'
+export type Tone = 'idle' | 'dim' | 'look' | 'move' | 'focus' | 'done' | 'ink' | 'soft' | 'line' | 'sheet' | 'red' | 'black'
 
 /** One thing on the stage. A shape that keeps its id between steps glides to its new place. */
 export interface Shape {
@@ -41,10 +41,10 @@ export interface Frame<S> {
 
 export type InputKind = 'numbers' | 'ops' | 'graph' | 'text' | 'points' | 'loop'
 
-/** One thing done to a structure: its name, then the key and the position if it needs them. */
-export type Op = [name: string, key?: number, place?: number]
+/** One thing done to a structure: its name, then the key and the position if it needs them. Tries have words for keys. */
+export type Op<K = number> = [name: string, key?: K, place?: number]
 /** The structure is rebuilt from every operation so far. Only the last one is animated. */
-export interface OpsInput { ops: Op[] }
+export interface OpsInput<K = number> { ops: Op<K>[] }
 export interface Action {
   op: string
   label: string
@@ -59,12 +59,23 @@ export interface Action {
 export interface Topic<I = any, S = any> {
   slug: string
   title: string
-  input: { kind: InputKind; min: number; max: number; phoneMax: number; /** Numbers whose order does not matter. */ plain?: boolean }
-  /** What the operations panel offers. Keys run from 1 to `top`, or to 99. */
-  /** `asks` names the box for the number, if that is not a key. */
-  ops?: { word: string; asks?: string; actions: Action[]; top?: number; full?(ops: Op[], key: number, max: number): boolean }
-  /** What the text panel asks for. `read` returns the input, or a sentence saying how to fix the text. */
-  text?: { fields: string[]; samples: string[][]; read(texts: string[], max: number): I | string; show(input: I): string[] }
+  input: { kind: InputKind; min: number; max: number; phoneMax: number; /** The most on the Compare page, if a half-width picture has room for fewer. */ pairMax?: number; /** Numbers whose order does not matter. */ plain?: boolean }
+  /** What the operations panel offers. */
+  ops?: {
+    word: string
+    /** Names the box for the key, if it holds something else. */
+    asks?: string
+    actions: Action[]
+    /** Keys run from 1 to `top`, or to 99. */
+    top?: number
+    /** Names the second box and gives its smallest and largest number, if it is not a position. */
+    second?: [name: string, low: number, high: number]
+    /** Keys are words. These are used to fill a random one. */
+    words?: string[]
+    full?(ops: Op<any>[], key: any, max: number): boolean
+  }
+  /** What the text panel asks for. A field with a list of choices is a menu. `read` returns the input, or a sentence saying how to fix the text. */
+  text?: { fields: (string | [name: string, choices: string[]])[]; samples: string[][]; read(texts: string[], max: number): I | string; show(input: I): string[] }
   start: I
   legend: [Tone, string][]
   /** All of it, or only the part that this input runs. */

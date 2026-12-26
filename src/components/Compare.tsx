@@ -1,6 +1,7 @@
 'use client'
 import { startTransition, use, useCallback, useMemo, useState } from 'react'
 import { groups, topics } from '../data/registry.ts'
+import { shorten } from '../engine/record.ts'
 import type { Box, Frame, Topic } from '../engine/types.ts'
 import { Controls } from './Controls.tsx'
 import { InputPanel } from './Inputs.tsx'
@@ -36,11 +37,14 @@ function Pair({ group }: { group: typeof groups[number] }) {
   const [slugs, setSlugs] = useState<string[]>(group.first)
   const pair = [use(loadTopic(slugs[0])), use(loadTopic(slugs[1]))]
   const small = useSmall()
-  const [chosen, setInput] = useState(pair[0].start)
+  const [chosen, setInput] = useState(group.start ?? pair[0].start)
   // Some pictures have room for fewer numbers than others, and both sides must get the same list.
-  const max = Math.min(...pair.map(t => (small ? t.input.phoneMax : t.input.max)))
-  const input = useMemo(() => (chosen.length > max ? chosen.slice(0, max) : chosen), [chosen, max])
+  const max = Math.min(...pair.map(t => (small ? t.input.phoneMax : t.input.pairMax ?? t.input.max)))
+  const input = useMemo(() => shorten(pair[0], chosen, max), [pair[0], chosen, max])
   const runs = useMemo(() => pair.map(t => t.run(input)), [pair[0], pair[1], input])
+  // Only operations that both sides know.
+  const [{ ops }, other] = pair
+  const left = ops ? { ...pair[0], ops: { ...ops, actions: ops.actions.filter(a => other.ops!.actions.some(b => b.op === a.op)) } } : pair[0]
   const play = usePlayback(Math.max(...runs.map(r => r.length)))
   const most: Record<string, number> = {}
   for (const run of runs) for (const [k, n] of Object.entries(run.at(-1)!.counts)) most[k] = Math.max(most[k] ?? 1, n)
@@ -51,7 +55,7 @@ function Pair({ group }: { group: typeof groups[number] }) {
 
   return (
     <section className="compare" aria-label="Comparison">
-      <InputPanel topic={pair[0]} value={input} onChange={restart} max={max} />
+      <InputPanel topic={left} value={input} onChange={restart} max={max} />
       <div className="pair">{pair.map((topic, side) => (
         <Side
           key={side} topic={topic} run={runs[side]} at={play.at} glide={play.glide} playing={play.playing} most={most}

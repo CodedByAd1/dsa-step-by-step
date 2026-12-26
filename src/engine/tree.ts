@@ -6,34 +6,65 @@ export interface TreeDot {
   text: string
   /** Small label under the node, such as its balance. */
   tag?: string
-  /** Place from left to right, counting every node in sorted order. */
+  /** Place from left to right. In a binary tree this counts every node in sorted order. */
   order: number
   depth: number
   parent?: string
   tone: Tone
+  /** A circle around the node, for trees where the colour of the node already means something. */
+  ring?: Tone
   edge?: Tone
+  dash?: boolean
+  /** The link points from the child to its parent. */
+  climbs?: boolean
+  /** Drawn as a square, for a place without a node. */
+  empty?: boolean
   /** Name of the dot on the stage, when it should not follow `id`. */
   key?: string
 }
+interface Fit {
+  largest?: number
+  /** Size of a node, as a part of one place. */
+  part?: number
+  /** The final size of a tree that is still growing, so that it does not move while it grows. */
+  columns?: number
+  levels?: number
+}
 
-export function drawTree(nodes: TreeDot[], area: Area, largest = 20): Shape[] {
+export function drawTree(nodes: TreeDot[], area: Area, { largest = 20, part = 0.6, columns, levels }: Fit = {}): Shape[] {
   if (!nodes.length) return []
-  const pitch = Math.min(60, area.w / nodes.length)
-  const left = area.x + (area.w - pitch * nodes.length) / 2
-  const r = clamp(pitch * 0.6, 9, Math.max(9, largest))
-  const levels = Math.max(...nodes.map(n => n.depth))
+  columns ??= Math.max(...nodes.map(n => n.order)) + 1
+  levels ??= Math.max(...nodes.map(n => n.depth))
+  const pitch = Math.min(60, area.w / columns)
+  const left = area.x + (area.w - pitch * columns) / 2
+  // Where there is little height, smaller nodes keep the levels apart.
+  let r = clamp(Math.min(pitch * part, (area.h - 32) / (1.5 * Math.min(levels, 5) + 2)), 9, Math.max(9, largest))
   const gap = levels ? Math.min(74, (area.h - 2 * r - 32) / levels) : 0
+  // In a long chain each node is only a little lower than the last, so the nodes shrink until none covers another.
+  // Two nodes right above each other also need room for the link between them.
+  nodes.forEach((a, i) => nodes.slice(i + 1).forEach(b => {
+    const apart = Math.hypot((a.order - b.order) * pitch, (a.depth - b.depth) * gap)
+    r = Math.min(r, a.order === b.order ? apart / 2.8 : apart / 2 - 1)
+  }))
+  r = Math.max(7, r)
   const at = new Map(nodes.map(n => [n.id, { x: left + (n.order + 0.5) * pitch, y: area.y + 14 + r + n.depth * gap }]))
   const out: Shape[] = []
   for (const n of nodes) {
     const p = n.parent && at.get(n.parent)
     const c = at.get(n.id)!
-    if (p) out.push({ id: `e:${n.id}`, kind: 'line', x: p.x, y: p.y, x2: c.x, y2: c.y, tone: n.edge ?? 'line', width: n.edge ? 4 : 2 })
+    if (!p) continue
+    const line = { id: `e:${n.id}`, kind: 'line' as const, tone: n.edge ?? 'line', width: n.edge ? 4 : 2, dash: n.dash }
+    const cut = (r + 2) / Math.hypot(p.x - c.x, p.y - c.y)
+    out.push(n.climbs ? { ...line, x: c.x, y: c.y, x2: p.x + (c.x - p.x) * cut, y2: p.y + (c.y - p.y) * cut, arrow: true } : { ...line, x: p.x, y: p.y, x2: c.x, y2: c.y })
   }
   for (const n of nodes) {
     const c = at.get(n.id)!
-    out.push({ id: n.key ?? `n:${n.id}`, kind: 'dot', x: c.x, y: c.y, r, tone: n.tone, text: n.text, size: clamp(r * 0.85, 9, 16) })
-    if (n.tag) out.push({ id: `t:${n.id}`, kind: 'text', x: c.x, y: c.y + r + 9, tone: 'soft', text: n.tag, size: 13 })
+    const size = clamp(r * 0.85, 9, 16)
+    out.push(n.empty
+      ? { id: n.key ?? `n:${n.id}`, kind: 'box', x: c.x, y: c.y, w: r * 1.4, h: r * 1.4, r: 2, tone: n.tone }
+      : { id: n.key ?? `n:${n.id}`, kind: 'dot', x: c.x, y: c.y, r, tone: n.tone, text: n.text, size })
+    if (n.ring) out.push({ id: `r:${n.id}`, kind: 'dot', x: c.x, y: c.y, r: r + 1, tone: n.ring, hollow: true, width: n.ring === 'line' ? 2 : 4 })
+    if (n.tag && pitch > 14) out.push({ id: `t:${n.id}`, kind: 'text', x: c.x, y: c.y + r + 9, tone: 'soft', text: n.tag, size: 13 })
   }
   return out
 }

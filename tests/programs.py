@@ -1,17 +1,6 @@
 """Runs the Python programs shown on the site against separate, simpler methods."""
-import importlib.util, io, itertools, math, random
-from pathlib import Path
-
-TOPICS = Path(__file__).parent.parent / "src" / "topics"
-
-
-def load(topic, version):
-    path = TOPICS / topic / f"{version}.py"
-    spec = importlib.util.spec_from_file_location(f"{topic}_{version}", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
+import io, itertools, math, random
+from helpers import TOPICS, expression, load, value_of
 
 random.seed(7)
 lists = [[]] + [[random.randint(-50, 50) for _ in range(random.randint(1, 90))] for _ in range(500)]
@@ -295,21 +284,6 @@ for _ in range(3000):
 
 to_postfix, to_prefix = load("infix-to-postfix", "readable").to_postfix, load("infix-to-prefix", "readable").to_prefix
 evaluate = load("evaluating-a-postfix-expression", "readable").evaluate
-
-
-def expression(n):
-    if n == 1:
-        return str(random.randint(1, 5))
-    k = random.randint(1, n - 1)
-    text = f"{expression(k)} {random.choice('+-*/')} {expression(n - k)}"
-    return f"({text})" if random.random() < 0.4 else text
-
-
-def value_of(work):
-    try:
-        return work()
-    except ZeroDivisionError:
-        return None
 
 
 for _ in range(2000):

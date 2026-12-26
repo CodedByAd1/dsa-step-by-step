@@ -82,3 +82,9 @@ export function parseBrackets(text: string, max: number): string | string[] {
 
 /** Puts spaces between the symbols, but not inside brackets. */
 export const spaced = (tokens: string[]) => tokens.join(' ').replace(/([([{]) /g, '$1').replace(/ ([)\]}])/g, '$1')
+
+/** At most two decimals, so that it fits on the stage. The calculation itself keeps every digit. */
+export const written = (n: number) => (Math.abs(n) >= 1e6 ? n.toExponential(1).replace('e+', 'e') : String(Number(n.toFixed(2)))).replace('-', '−')
+export const work: Record<string, (a: number, b: number) => number> = {
+  '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b, '^': (a, b) => a ** b,
+}

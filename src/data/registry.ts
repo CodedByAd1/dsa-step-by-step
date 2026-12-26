@@ -1,4 +1,5 @@
 import all from './topics.json' with { type: 'json' }
+import type { Op, OpsInput } from '../engine/types.ts'
 
 export interface TopicInfo { slug: string; name: string; category: string; syllabus: string[] }
 export const topics: TopicInfo[] = all
@@ -12,14 +13,17 @@ export const ready = [
   'bubble-sort', 'cocktail-sort', 'selection-sort', 'insertion-sort', 'shell-sort', 'merge-sort',
   'quick-sort-lomuto-partition', 'quick-sort-hoare-partition', 'randomized-quick-sort', 'three-way-quick-sort', 'heap-sort',
   'counting-sort', 'radix-sort', 'bucket-sort', 'tree-sort', 'timsort', 'introsort', 'external-merge-sort',
-  'avl-tree', 'dijkstra-heap-version', 'longest-common-subsequence', 'k-d-tree',
+  'binary-tree-terms-and-types-full-complete-extended', 'binary-tree-array-and-linked-representation', 'traversals-preorder-inorder-postorder-level-order',
+  'building-a-tree-from-its-traversals', 'expression-tree', 'threaded-binary-tree', 'binary-search-tree', 'avl-tree', 'red-black-tree', 'splay-tree', 'treap', 'scapegoat-tree',
+  'multi-way-search-tree', '2-3-4-tree', 'b-tree', 'b-plus-tree', 'trie', 'compressed-trie-radix-tree', 'ternary-search-tree', 'skip-list', 'disjoint-sets-union-find', 'lowest-common-ancestor',
+  'dijkstra-heap-version', 'longest-common-subsequence', 'k-d-tree',
 ]
 
 /** Shown with a picture on the home page. */
-export const featured = ['quick-sort-lomuto-partition', 'doubly-linked-list', 'avl-tree', 'circular-queue', 'dijkstra-heap-version', 'radix-sort', 'longest-common-subsequence', 'k-d-tree', 'tree-sort']
+export const featured = ['quick-sort-lomuto-partition', 'doubly-linked-list', 'avl-tree', 'circular-queue', 'dijkstra-heap-version', 'radix-sort', 'longest-common-subsequence', 'k-d-tree', 'b-tree']
 
-/** Only topics that solve the same problem can be compared. `first` is the pair shown at the start. */
-export const groups: { name: string; slugs: string[]; first: [string, string] }[] = [
+/** Only topics that solve the same problem can be compared. `first` is the pair shown at the start, and `start` its input, if not that of the first one. */
+export const groups: { name: string; slugs: string[]; first: [string, string]; start?: OpsInput }[] = [
   {
     name: 'Sorting',
     // External merge sort is left out: it sorts a file that does not fit in memory, which is a different problem.
@@ -37,6 +41,14 @@ export const groups: { name: string; slugs: string[]; first: [string, string] }[
     slugs: ['queue-using-an-array', 'queue-using-a-linked-list', 'circular-queue', 'queue-using-two-stacks'],
     first: ['queue-using-an-array', 'circular-queue'],
   },
+  {
+    name: 'Search trees and skip list',
+    slugs: ['binary-search-tree', 'avl-tree', 'red-black-tree', 'splay-tree', 'treap', 'scapegoat-tree', 'multi-way-search-tree', '2-3-4-tree', 'b-tree', 'b-plus-tree', 'skip-list'],
+    first: ['binary-search-tree', 'avl-tree'],
+    // Sorted keys show at once why a tree should keep itself low.
+    start: { ops: [...[10, 20, 30, 40, 50, 60, 70].map((k): Op => ['insert', k]), ['search', 70]] },
+  },
+  { name: 'Tries', slugs: ['trie', 'compressed-trie-radix-tree', 'ternary-search-tree'], first: ['trie', 'compressed-trie-radix-tree'] },
 ]
 
 export const courses = [

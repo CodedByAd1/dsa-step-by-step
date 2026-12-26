@@ -30,7 +30,7 @@ export function runList(ops: Op[], kind: { doubly?: boolean; circular?: boolean 
 }
 
 /** The pseudocode of the operation that is being run. */
-export const codeFor = (code: Record<string, string[]>) => ({ ops }: OpsInput) => code[ops.at(-1)?.[0] ?? 'last']
+export const codeFor = (code: Record<string, string[]>, first = 'last') => ({ ops }: OpsInput<any>) => code[ops.at(-1)?.[0] ?? first]
 
 export const underflow = 'The list is empty, so there is nothing to delete. This is called underflow.'
 export const tooFar = (n: number, place: number) => `The list has ${plural(n, 'node')}, so there is no position ${place}.`

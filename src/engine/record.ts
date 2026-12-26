@@ -24,11 +24,11 @@ export function replay<S>(count: () => Record<string, number>, snap: () => S) {
   }
   return {
     say,
-    run(ops: Op[], actions: Record<string, (key: number, place: number) => void>, begin: (last: boolean) => void) {
-      ops.forEach(([op, key = 0, place = 0], i) => {
+    run<K = number>(ops: Op<K>[], actions: Record<string, (key: K, place: number) => void>, begin: (last: boolean) => void) {
+      ops.forEach(([op, key, place = 0], i) => {
         quiet = i < ops.length - 1
         begin(!quiet)
-        actions[op](key, place)
+        actions[op](key!, place)
       })
       return rec.frames
     },
@@ -43,3 +43,12 @@ export const clamp = (v: number, low: number, high: number) => Math.max(low, Mat
 export const inside = (text: string, x: number, a: { x: number; w: number }) => clamp(x, a.x + text.length * 3.5, a.x + a.w - text.length * 3.5)
 
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+/** Leaves out what there is no room for: the last numbers, or each new key once the structure is full. */
+export function shorten({ ops }: Topic, chosen: any, max: number) {
+  if (!ops?.full) return chosen.length > max ? chosen.slice(0, max) : chosen
+  const adds = ops.actions.filter(a => a.adds).map(a => a.op)
+  const kept: Op<any>[] = []
+  for (const op of chosen.ops as Op<any>[]) if (!adds.includes(op[0]) || !ops.full(kept, op[1], max)) kept.push(op)
+  return kept.length < chosen.ops.length ? { ops: kept } : chosen
+}

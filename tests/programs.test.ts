@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { promisify } from 'node:util'
 import { ready } from '../src/data/registry.ts'
 
@@ -34,6 +35,17 @@ const prints: Record<string, { py: string; cpp: string; optimized?: string }> = 
   'infix-to-postfix': { py: 'A B C D - * +', cpp: 'A B C D - * +' },
   'infix-to-prefix': { py: '- * + A B C D', cpp: '- * + A B C D' },
   'evaluating-a-postfix-expression': { py: '48', cpp: '48' },
+  'binary-tree-terms-and-types-full-complete-extended': { py: '5 3 2 True True 6', cpp: '5 3 2 true true 6' },
+  'binary-tree-array-and-linked-representation': { py: '[50, 30, 70, 20, 40, None, 80] 30 True', cpp: '50 30 70 20 40 -1 80 30 true' },
+  'traversals-preorder-inorder-postorder-level-order': { py: 'A B D E C D B E A C D E B C A A B C D E', cpp: 'ABDEC DBEAC DEBCA ABCDE' },
+  'building-a-tree-from-its-traversals': { py: 'DHEBFGCA ABDEHCFG', cpp: 'DHEBFGCA ABDEHCFG' },
+  'expression-tree': { py: '((8 - 3) * (4 + 2)) 30', cpp: '((8 - 3) * (4 + 2)) 30' },
+  'threaded-binary-tree': { py: '[20, 30, 40, 50, 60, 70, 80]', cpp: '20 30 40 50 60 70 80' },
+  ...Object.fromEntries(['binary-search-tree', 'red-black-tree', 'splay-tree', 'treap', 'scapegoat-tree', 'multi-way-search-tree', '2-3-4-tree', 'b-tree', 'skip-list'].map(s => [s, { py: '[20, 40, 50, 60, 70, 80] True False', cpp: '20 40 50 60 70 80 found missing' }])),
+  'b-plus-tree': { py: '[50, 60, 70, 80] True False', cpp: '50 60 70 80 found missing' },
+  ...Object.fromEntries(['trie', 'compressed-trie-radix-tree', 'ternary-search-tree'].map(s => [s, { py: "['car', 'card'] True False", cpp: 'car card found missing' }])),
+  'disjoint-sets-union-find': { py: 'True False False', cpp: 'true false false' },
+  'lowest-common-ancestor': { py: 'B A', cpp: 'B A' },
 }
 const sorted = { py: '[8, 17, 25, 42, 68, 91]', cpp: '8 17 25 42 68 91' }
 
@@ -43,10 +55,12 @@ async function build(source: string, out: string) {
   return (await sh(out, [], opts)).stdout
 }
 
-test('programs', { concurrency: 6 }, async t => {
+test('programs', { concurrency: Math.max(4, availableParallelism() - 4) }, async t => {
   const jobs = [
     t.test('python programs are correct', async () => assert.match((await sh('python', ['tests/programs.py'], opts)).stdout, /python ok/)),
     t.test('c++ programs are correct', async () => assert.match(await build('tests/programs.cpp', '.cache/bin/all.exe'), /c\+\+ ok/)),
+    t.test('python trees are correct', async () => assert.match((await sh('python', ['tests/trees.py'], opts)).stdout, /trees ok/)),
+    t.test('c++ trees are correct', async () => assert.match(await build('tests/trees.cpp', '.cache/bin/trees-all.exe'), /trees ok/)),
   ]
   for (const slug of ready) for (const version of ['readable', 'optimized'] as const) {
     const base = `src/topics/${slug}/${version}`

@@ -23,5 +23,5 @@ export function drawListAndTree(bars: Bar[], nodes: TreeDot[], box: Box): Shape[
   const levels = Math.max(0, ...nodes.map(d => d.depth)) + 1
   // drawTree keeps room for labels above and below, which these trees do not have.
   const area = { x: 8, y: top - 8, w: box.w - 16, h: box.h - top + 20 }
-  return [...out, ...drawTree(nodes, area, Math.min(20, (area.h - 32) / levels / 2.1))]
+  return [...out, ...drawTree(nodes, area, { largest: Math.min(20, (area.h - 32) / levels / 2.1) })]
 }

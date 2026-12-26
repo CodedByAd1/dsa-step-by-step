@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { parseBrackets, parseGraph, parseInfix, parseNumbers, parsePostfix, spaced } from '../src/engine/parse.ts'
 import { toRgb } from '../src/engine/paint.ts'
 import { colour } from '../src/lib/pseudo.ts'
+import { parseTree } from '../src/engine/plant.ts'
+import { pseudoOf, shorten } from '../src/engine/record.ts'
 import { groups, ready, topics } from '../src/data/registry.ts'
 import { parsePolynomial } from '../src/topics/polynomial-addition-with-linked-lists/algo.ts'
 import type { Topic } from '../src/engine/types.ts'
@@ -30,6 +32,13 @@ test('typed expressions', () => {
   for (const bad of ['', '5 3', '5 +', '+', '5 3 + -', '5 A +', '100 2 +', '1 2.5 +', '1 1 + 1 + 1 + 1 + 1 +']) assert.equal(typeof parsePostfix(bad, 9), 'string', bad)
   assert.deepEqual(parseBrackets(' f( x ) ', 9), ['f', '(', 'x', ')'])
   for (const bad of ['', 'abc', '(((((((((((']) assert.equal(typeof parseBrackets(bad, 9), 'string', bad)
+})
+
+test('typed trees', () => {
+  assert.deepEqual(parseTree(' 50, 30 70\n− 40; a - - ', 9), ['50', '30', '70', '-', '40', 'A'])
+  assert.deepEqual(parseTree('a', 9), ['A'])
+  // Too many, the same name twice, no root, a child of an empty place, more than 5 levels, and names that do not fit.
+  for (const bad of ['', '- -', 'A B C D', 'A B A', '- A', 'A - - B', 'A B - C - D - E - F', '100', 'A? B', 'AAA']) assert.equal(typeof parseTree(bad, bad.length > 9 ? 9 : 3), 'string', bad)
 })
 
 test('typed polynomials', () => {
@@ -70,8 +79,24 @@ test('pseudocode colours', async () => {
   assert.equal(kinds(['  if c is a value, push(a c b)'], 0), 'if:k c:v push:f a:v c:v b:v', '“a” in a sentence is not a variable')
   for (const slug of ready) {
     const topic: Topic = (await import(`../src/topics/${slug}/algo.ts`)).default
-    const all = typeof topic.pseudo === 'function' ? topic.ops!.actions.map(a => (topic.pseudo as Function)({ ops: [[a.op, 1, 1]] })) : [topic.pseudo]
+    const inputs = topic.ops ? topic.ops.actions.map(a => ({ ops: [[a.op, 1, 1]] })) : topic.text ? topic.text.samples.map(s => topic.text!.read(s, topic.input.max)) : [topic.start]
+    const all: string[][] = inputs.map(i => pseudoOf(topic, i))
     for (const pseudo of all) assert.deepEqual(colour(pseudo).map(line => line.map(t => t[0]).join('')), pseudo, `${slug}: colouring must not change the text`)
+  }
+})
+
+test('Compare keeps only what both pictures have room for', async () => {
+  const [bubble, bst]: Topic[] = await Promise.all(['bubble-sort', 'binary-search-tree'].map(async s => (await import(`../src/topics/${s}/algo.ts`)).default))
+  assert.deepEqual(shorten(bubble, [3, 1, 2], 2), [3, 1])
+  const input = { ops: [['insert', 1], ['insert', 2], ['insert', 3], ['insert', 1], ['delete', 1], ['insert', 4], ['search', 3]] }
+  // 3 does not fit. 1 is there already, and deleting it makes room for 4.
+  assert.deepEqual(shorten(bst, input, 2).ops, [['insert', 1], ['insert', 2], ['insert', 1], ['delete', 1], ['insert', 4], ['search', 3]])
+  assert.equal(shorten(bst, input, 3), input, 'an input that fits must stay the same object')
+  // Each pair of a group must know the same operations for filling it.
+  for (const { slugs, start } of groups) {
+    const all: Topic[] = await Promise.all(slugs.map(async s => (await import(`../src/topics/${s}/algo.ts`)).default))
+    assert.equal(new Set(all.map(t => t.input.kind + t.ops?.actions.find(a => a.adds)?.op)).size, 1)
+    for (const t of all) if (start) assert.ok(t.run(start).length > 1)
   }
 })
 

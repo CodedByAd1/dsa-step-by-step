@@ -1,13 +1,7 @@
 import type { Tone, Topic } from '../../engine/types.ts'
 import { drawDesk, type Desk, type Item } from '../../engine/cells.ts'
-import { isOperator, parsePostfix } from '../../engine/parse.ts'
+import { isOperator, parsePostfix, work, written } from '../../engine/parse.ts'
 import { recorder } from '../../engine/record.ts'
-
-/** At most two decimals, so that it fits on the stage. The calculation itself keeps every digit. */
-const written = (n: number) => (Math.abs(n) >= 1e6 ? n.toExponential(1).replace('e+', 'e') : String(Number(n.toFixed(2)))).replace('-', '−')
-const work: Record<string, (a: number, b: number) => number> = {
-  '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b, '^': (a, b) => a ** b,
-}
 
 function run(tokens: string[]) {
   const row: Item[] = tokens.map((text, i) => ({ id: String(i), text }))

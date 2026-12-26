@@ -19,7 +19,7 @@ const Problem = ({ text }: { text: string }) => <p className="problem" role="ale
 function Size({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
   return (
     <label className="size">
-      {label} <b>{value}</b>
+      {label} <b>{Math.min(value, max)}</b>
       <input type="range" min={min} max={max} value={Math.min(value, max)} onChange={e => onChange(Number(e.target.value))} />
     </label>
   )
@@ -68,14 +68,15 @@ function NumbersInput({ topic, value, onChange, min, max, heading }: Props<numbe
   )
 }
 
-function OpsPanel({ topic, value, onChange, max, heading }: Props<OpsInput>) {
-  const { word, asks = 'Key', actions, top = 99, full } = topic.ops!
+function OpsPanel({ topic, value, onChange, max, heading }: Props<OpsInput<any>>) {
+  const { word, asks = 'Key', actions, top = 99, second = ['Position', 0, 99], words, full } = topic.ops!
   const fill = actions.find(a => a.adds)!
   // Where only adding needs a key, a fresh one is ready after each press.
   const onlyAdds = actions.every(a => !a.takes || a.adds)
   const random = () => String(pickInt(1, top))
+  const [other, low, high] = second
   const [chosen, setChosen] = useState(fill)
-  const [key, setKey] = useState(String(Math.min(48, top)))
+  const [key, setKey] = useState(words ? words[0] : String(Math.min(48, top)))
   const [place, setPlace] = useState('2')
   const [problem, setProblem] = useState('')
   const [size, setSize] = useState(Math.min(5, max))
@@ -85,10 +86,12 @@ function OpsPanel({ topic, value, onChange, max, heading }: Props<OpsInput>) {
 
   const act = ({ op, takes, adds }: Action) => {
     const whole = (text: string, low: number, high: number) => /^\d{1,2}$/.test(text.trim()) && Number(text) >= low && Number(text) <= high
-    if (takes && !whole(key, 1, top)) return setProblem(`Enter a whole number from 1 to ${top} as the ${asks.toLowerCase()}.`)
-    if (takes === 'place' && !whole(place, 0, 99)) return setProblem('Enter a position, such as 0, 1 or 2.')
-    const next: Op = !takes ? [op] : takes === 'key' ? [op, Number(key)] : [op, Number(key), Number(place)]
-    if (adds && full?.(ops, Number(key), max)) return setProblem(`The ${word} is full at ${max} keys. Delete one first.`)
+    const typed = words ? key.trim().toLowerCase() : Number(key)
+    if (takes && words && !/^[a-z]{1,6}$/.test(String(typed))) return setProblem('Enter a word of 1 to 6 letters, from a to z.')
+    if (takes && !words && !whole(key, 1, top)) return setProblem(`Enter a whole number from 1 to ${top} as the ${asks.toLowerCase()}.`)
+    if (takes === 'place' && !whole(place, low, high)) return setProblem(low ? `Enter a whole number from ${low} to ${high} as the ${other.toLowerCase()}.` : 'Enter a position, such as 0, 1 or 2.')
+    const next: Op<any> = !takes ? [op] : takes === 'key' ? [op, typed] : [op, typed, Number(place)]
+    if (adds && full?.(ops, typed, max)) return setProblem(`The ${word} is full at ${max} ${words ? 'words' : 'keys'}. Delete one first.`)
     setProblem('')
     if (onlyAdds && takes) setKey(random())
     const looks = new Set(actions.filter(a => a.looks).map(a => a.op))
@@ -97,8 +100,8 @@ function OpsPanel({ topic, value, onChange, max, heading }: Props<OpsInput>) {
   const make = (n: number) => {
     setSize(n)
     setProblem('')
-    const keys = top < 99 ? Array.from({ length: n }, () => pickInt(1, top)) : shuffle(Array.from({ length: 99 }, (_, i) => i + 1)).slice(0, n)
-    onChange({ ops: keys.map((k): Op => [fill.op, k]) })
+    const keys = words ? shuffle(words.slice()).slice(0, n) : top < 99 ? Array.from({ length: n }, () => pickInt(1, top)) : shuffle(Array.from({ length: 99 }, (_, i) => i + 1)).slice(0, n)
+    onChange({ ops: keys.map((k): Op<any> => (fill.takes === 'place' ? [fill.op, k, pickInt(low, high)] : [fill.op, k])) })
   }
   const buttons = many ? [chosen] : actions
   return (
@@ -111,8 +114,8 @@ function OpsPanel({ topic, value, onChange, max, heading }: Props<OpsInput>) {
               {actions.map(a => <option key={a.op} value={a.op}>{a.label}</option>)}
             </select>
           </label>}
-          <label>{asks}<input className="short" value={key} onChange={e => setKey(e.target.value)} disabled={many && !chosen.takes} inputMode="numeric" autoComplete="off" /></label>
-          {actions.some(a => a.takes === 'place') && <label>Position<input className="short" value={place} onChange={e => setPlace(e.target.value)} disabled={chosen.takes !== 'place'} inputMode="numeric" autoComplete="off" /></label>}
+          <label>{asks}<input className={words ? 'word' : 'short'} value={key} onChange={e => setKey(e.target.value)} disabled={many && !chosen.takes} inputMode={words ? 'text' : 'numeric'} autoComplete="off" autoCapitalize="off" spellCheck={false} /></label>
+          {actions.some(a => a.takes === 'place') && <label>{other}<input className="short" value={place} onChange={e => setPlace(e.target.value)} disabled={many && chosen.takes !== 'place'} inputMode="numeric" autoComplete="off" /></label>}
           {buttons.map((a, i) => <button key={a.op} type={i ? 'button' : 'submit'} onClick={i ? () => act(a) : undefined}>{many ? 'Do it' : a.label}</button>)}
         </form>
         <Problem text={problem} />
@@ -191,12 +194,18 @@ function TextInput({ topic, value, onChange, max, heading }: Props<unknown>) {
       <div className="choose">
         {heading}
         <form className="row" onSubmit={submit(() => use(texts))}>
-          {fields.map((name, i) => (
-            <label className="grow" key={name}>{name}
+          {fields.map((field, i) => (typeof field !== 'string' ? (
+            <label key={field[0]}>{field[0]}
+              <select value={texts[i]} onChange={e => use(texts.map((old, k) => (k === i ? e.target.value : old)))}>
+                {field[1].map(choice => <option key={choice}>{choice}</option>)}
+              </select>
+            </label>
+          ) : (
+            <label className="grow" key={field}>{field}
               <input value={texts[i]} onChange={e => setTexts(texts.map((old, k) => (k === i ? e.target.value : old)))} autoComplete="off" autoCapitalize="off" spellCheck={false} />
             </label>
-          ))}
-          <button type="submit">Use {fields.length > 1 ? 'these' : 'this'}</button>
+          )))}
+          <button type="submit">Use {fields.filter(f => typeof f === 'string').length > 1 ? 'these' : 'this'}</button>
         </form>
         <Problem text={problem} />
       </div>
