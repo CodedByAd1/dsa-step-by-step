@@ -13,6 +13,16 @@ export const toRgb = (hex: string): Rgb => {
   const n = parseInt(digits.length === 3 ? digits.replace(/./g, '$&$&') : digits, 16)
   return [n >> 16, (n >> 8) & 255, n & 255]
 }
+/** The three corners of an arrowhead at the end of a line, and the point where the line should stop. */
+export function arrowhead(s: { x: number; y: number; x2?: number; y2?: number; width?: number }) {
+  const [dx, dy] = [s.x2! - s.x, s.y2! - s.y]
+  const len = Math.hypot(dx, dy) || 1
+  const [ux, uy] = [dx / len, dy / len]
+  const size = Math.min(len, 4 + 2 * (s.width ?? 2))
+  const back = [s.x2! - ux * size, s.y2! - uy * size]
+  const half = size * 0.55
+  return { tip: [s.x2!, s.y2!], left: [back[0] - uy * half, back[1] + ux * half], right: [back[0] + uy * half, back[1] - ux * half], stop: back }
+}
 const css = (c: Rgb) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`
 const ease = (p: number) => 1 - (1 - p) ** 3
 
@@ -64,13 +74,23 @@ export function createPainter(canvas: HTMLCanvasElement) {
       }
       const fill = css(s.fill)
       if (s.kind === 'line') {
+        const head = s.arrow && arrowhead(s)
+        const [endX, endY] = head ? head.stop : [s.x2, s.y2]
         ctx.beginPath()
         ctx.moveTo(s.x, s.y)
-        ctx.lineTo(s.x2, s.y2)
+        ctx.lineTo(endX, endY)
         ctx.lineWidth = s.width
         ctx.strokeStyle = fill
         ctx.setLineDash(s.dash ? [6, 5] : [])
         ctx.stroke()
+        if (head) {
+          ctx.beginPath()
+          ctx.moveTo(head.tip[0], head.tip[1])
+          ctx.lineTo(head.left[0], head.left[1])
+          ctx.lineTo(head.right[0], head.right[1])
+          ctx.fillStyle = fill
+          ctx.fill()
+        }
       } else if (s.kind !== 'text') {
         ctx.beginPath()
         if (s.kind === 'dot') ctx.arc(s.x, s.y, Math.max(0, s.r), 0, 7)

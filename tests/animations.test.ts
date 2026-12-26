@@ -1,8 +1,9 @@
 // Runs every animation on many random inputs and checks it against a separate, simpler method.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { graph, numbers, points, pickInt, type Order, type Rnd } from '../src/engine/random.ts'
-import type { Frame, Topic } from '../src/engine/types.ts'
+import { graph, numbers, points, pickInt, type Order } from '../src/engine/random.ts'
+import type { Topic } from '../src/engine/types.ts'
+import { checkSteps, seeded, some } from './check.ts'
 import type { BarsState } from '../src/engine/bars.ts'
 import bubble from '../src/topics/bubble-sort/algo.ts'
 import cocktail from '../src/topics/cocktail-sort/algo.ts'
@@ -22,37 +23,10 @@ import tree from '../src/topics/tree-sort/algo.ts'
 import tim from '../src/topics/timsort/algo.ts'
 import intro from '../src/topics/introsort/algo.ts'
 import external from '../src/topics/external-merge-sort/algo.ts'
-import avl, { type Op } from '../src/topics/avl-tree/algo.ts'
+import avl, { type TreeOp } from '../src/topics/avl-tree/algo.ts'
 import dijkstra from '../src/topics/dijkstra-heap-version/algo.ts'
 import lcs from '../src/topics/longest-common-subsequence/algo.ts'
 import kd from '../src/topics/k-d-tree/algo.ts'
-
-function seeded(seed: number): Rnd {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32
-  }
-}
-
-/** Things that must hold for every step of every topic, on a phone and on a wide screen. */
-function checkSteps(topic: Topic, frames: Frame<any>[], sizes = [{ w: 336, h: topic.tall ? 430 : 300 }, { w: 860, h: 440 }]) {
-  assert.ok(frames.length > 0)
-  for (const f of frames) {
-    assert.ok(topic.pseudo[f.line]?.trim(), `${topic.slug}: line ${f.line} is empty`)
-    assert.ok(f.note && !/undefined|NaN|Infinity|null/.test(f.note), `${topic.slug}: bad sentence "${f.note}"`)
-    for (const box of sizes) {
-      const shapes = topic.draw(f.state, box)
-      assert.equal(new Set(shapes.map(s => s.id)).size, shapes.length, `${topic.slug}: two shapes share an id`)
-      for (const s of shapes) {
-        for (const [k, v] of Object.entries(s)) if (typeof v === 'number') assert.ok(Number.isFinite(v), `${topic.slug}: ${s.id}.${k} is ${v}`)
-        if (!s.clip) assert.ok(s.x >= -1 && s.x <= box.w + 1 && s.y >= -1 && s.y <= box.h + 1, `${topic.slug}: ${s.id} is off the stage at ${s.x},${s.y} in ${box.w}x${box.h}: ${f.note}`)
-      }
-    }
-  }
-}
-const some = <T>(frames: T[]) => (frames.length < 12 ? frames : [frames[0], ...frames.filter((_, i) => i % Math.ceil(frames.length / 10) === 0), frames.at(-1)!])
 
 /** Lines that compare two numbers. Where one line covers a whole method, such as a call to insertion sort, the list is empty. */
 const compares: [Topic<number[], any>, number[]][] = [
@@ -154,10 +128,10 @@ test('AVL tree keeps order and balance after every operation', () => {
   const rnd = seeded(2)
   const seen = { 21: 0, 22: 0, 24: 0, 25: 0, 13: 0, 14: 0 } as Record<number, number>
   for (let t = 0; t < 250; t++) {
-    const ops: Op[] = []
+    const ops: TreeOp[] = []
     const keys = new Set<number>()
     for (let k = 0; k < 40; k++) {
-      const op: Op = [(['insert', 'insert', 'delete', 'search'] as const)[pickInt(0, 3, rnd)], pickInt(1, 45, rnd)]
+      const op: TreeOp = [(['insert', 'insert', 'delete', 'search'] as const)[pickInt(0, 3, rnd)], pickInt(1, 45, rnd)]
       if (op[0] === 'insert' && keys.size >= 31) op[0] = 'delete'
       const had = keys.has(op[1])
       ops.push(op)

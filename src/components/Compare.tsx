@@ -12,8 +12,28 @@ import { useSmall } from './useSmall.ts'
 const nameOf = (slug: string) => topics.find(t => t.slug === slug)!.name
 
 export function Compare() {
-  const group = groups[0] // shortcut: one group exists so far, add a group picker with the second
-  const [slugs, setSlugs] = useState(['quick-sort-lomuto-partition', 'merge-sort'])
+  const [group, setGroup] = useState(groups[0])
+  return (
+    <>
+      <header className="title">
+        <h1>Compare two algorithms</h1>
+        <p className="lead">Both get the same input and move one step at a time, so the one that finishes first needed fewer steps.</p>
+        <label className="kind">What to compare
+          <select value={group.name} onChange={e => {
+            const next = groups.find(g => g.name === e.target.value)!
+            startTransition(() => setGroup(next))
+          }}>
+            {groups.map(g => <option key={g.name}>{g.name}</option>)}
+          </select>
+        </label>
+      </header>
+      <Pair key={group.name} group={group} />
+    </>
+  )
+}
+
+function Pair({ group }: { group: typeof groups[number] }) {
+  const [slugs, setSlugs] = useState<string[]>(group.first)
   const pair = [use(loadTopic(slugs[0])), use(loadTopic(slugs[1]))]
   const small = useSmall()
   const [chosen, setInput] = useState(pair[0].start)

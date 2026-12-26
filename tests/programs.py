@@ -138,4 +138,190 @@ for t in range(400):
     target = tuple(random.randint(0, 12) for _ in range(dims))
     assert math.dist(kd.nearest(kd.build(pts), target), target) == min(math.dist(p, target) for p in pts)
 assert kd.nearest(kd.build([]), (1, 2)) is None
+
+# The four linked lists, against a plain list. Every link is checked after every operation.
+LISTS = {
+    "singly-linked-list": "SinglyLinkedList", "doubly-linked-list": "DoublyLinkedList",
+    "circular-linked-list": "CircularLinkedList", "circular-doubly-linked-list": "CircularDoublyLinkedList",
+}
+
+
+def raises(error, work, *args):
+    try:
+        work(*args)
+    except error:
+        return True
+    return False
+
+
+for topic, name in LISTS.items():
+    for version in ("readable", "optimized"):
+        if not (TOPICS / topic / f"{version}.py").exists():
+            continue
+        make = getattr(load(topic, version), name)
+        for _ in range(150):
+            numbers, plain = make(), []
+            for _ in range(60):
+                key, op = random.randint(1, 12), random.randrange(8)
+                if op < 2:
+                    numbers.insert_last(key); plain.append(key)
+                elif op == 2:
+                    numbers.insert_first(key); plain.insert(0, key)
+                elif op == 3:
+                    place = random.randint(0, len(plain) + 2)
+                    if place > len(plain):
+                        assert raises(IndexError, numbers.insert_at, key, place)
+                    else:
+                        numbers.insert_at(key, place); plain.insert(place, key)
+                elif op == 4:
+                    numbers.delete_first(); plain[:1] = []
+                elif op == 5:
+                    numbers.delete_last(); plain[-1:] = []
+                elif op == 6:
+                    numbers.delete(key)
+                    if key in plain:
+                        plain.remove(key)
+                assert numbers.keys() == plain, (topic, version)
+                assert numbers.search(key) == (plain.index(key) if key in plain else -1)
+                if "doubly" in topic and plain:
+                    last = numbers.ends.prev if version == "optimized" else numbers.head.prev if "circular" in topic else numbers.tail
+                    back = [last.key]
+                    while len(back) < len(plain):
+                        last = last.prev
+                        back.append(last.key)
+                    assert back == plain[::-1], (topic, version)
+
+memory = load("overflow-underflow-and-the-free-list", "readable")
+for size in (0, 1, 6):
+    cells, plain = memory.ListInMemory(size), []
+    for _ in range(800):
+        key, op = random.randint(1, 9), random.randrange(4)
+        if op < 2:
+            assert raises(OverflowError, cells.insert_first, key) == (len(plain) == size)
+            if len(plain) < size:
+                plain.insert(0, key)
+        elif op == 2:
+            assert raises(IndexError, cells.delete_first) if not plain else cells.delete_first() == plain.pop(0)
+        else:
+            assert cells.delete(key) == (key in plain)
+            if key in plain:
+                plain.remove(key)
+        assert cells.keys() == plain
+
+rev, two, poly = load("reversing-a-linked-list", "readable"), load("merging-two-sorted-lists", "readable"), load("polynomial-addition-with-linked-lists", "readable")
+for _ in range(300):
+    a, b = (sorted(random.choices(range(20), k=random.randint(0, 9))) for _ in range(2))
+    assert rev.to_keys(rev.reverse(rev.from_keys(a))) == a[::-1]
+    assert two.to_keys(two.merge(two.from_keys(a), two.from_keys(b))) == sorted(a + b)
+    # 1 == 1.0, but they look different, which shows that equal keys keep their order.
+    kept = two.to_keys(two.merge(two.from_keys(a), two.from_keys([float(v) for v in b])))
+    assert [type(v) for v in kept] == [type(v) for v in sorted(a + [float(v) for v in b])]
+    p, q = ([(random.choice([-3, -2, -1, 1, 2, 3]), e) for e in range(9, -1, -1) if random.random() < 0.5] for _ in range(2))
+    total = [(sum(c for c, k in p + q if k == e), e) for e in range(9, -1, -1)]
+    assert poly.to_pairs(poly.add(poly.from_pairs(p), poly.from_pairs(q))) == [t for t in total if t[0]]
+
+for version in ("readable", "optimized"):
+    cycle = load("cycle-detection-tortoise-and-hare", version)
+    assert cycle.find_loop(None) is None
+    for n in range(1, 40):
+        assert cycle.find_loop(cycle.make_list(range(n))) is None
+        for back in range(n):
+            assert cycle.find_loop(cycle.make_list(range(n), back)).key == back
+
+# Stacks and queues, against a plain list.
+MAKE = {
+    "stack-using-an-array": lambda m: m.Stack(6), "stack-using-a-linked-list": lambda m: m.Stack(),
+    "queue-using-an-array": lambda m: m.Queue(400), "queue-using-a-linked-list": lambda m: m.Queue(),
+    "circular-queue": lambda m: m.CircularQueue(6), "queue-using-two-stacks": lambda m: m.Queue(),
+}
+for topic, make in MAKE.items():
+    module, stack = load(topic, "readable"), topic.startswith("stack")
+    add, take = ("push", "pop") if stack else ("enqueue", "dequeue")
+    for _ in range(60):
+        it, plain = make(module), []
+        for _ in range(300):
+            if random.random() < 0.55:
+                key = random.randint(1, 99)
+                if raises(OverflowError, getattr(it, add), key):
+                    assert len(plain) == 6
+                else:
+                    plain.append(key)
+            elif plain:
+                assert it.peek() == plain[-1 if stack else 0]
+                assert getattr(it, take)() == plain.pop(-1 if stack else 0)
+            else:
+                assert raises(IndexError, getattr(it, take)) and raises(IndexError, it.peek)
+            assert it.is_empty() == (not plain) and (len(plain) <= 6 or topic not in ("stack-using-an-array", "circular-queue"))
+narrow = load("queue-using-an-array", "readable").Queue(2)
+narrow.enqueue(1); narrow.enqueue(2); narrow.dequeue()
+assert raises(OverflowError, narrow.enqueue, 3)        # a place is lost for good
+
+ends = load("deque", "readable")
+for _ in range(100):
+    it, plain = ends.Deque(5), []
+    for _ in range(200):
+        key, op = random.randint(1, 99), random.randrange(4)
+        if op < 2:
+            assert raises(OverflowError, it.add_rear if op else it.add_front, key) == (len(plain) == 5)
+            if len(plain) < 5:
+                plain.insert(len(plain) if op else 0, key)
+        else:
+            take = it.remove_rear if op == 2 else it.remove_front
+            assert take() == plain.pop(-1 if op == 2 else 0) if plain else raises(IndexError, take)
+        assert it.is_empty() == (not plain)
+
+for version in ("readable", "optimized"):
+    urgent = load("priority-queue", version)
+    for _ in range(100):
+        it, plain = urgent.PriorityQueue(), []
+        for job in range(120):
+            if random.random() < 0.6:
+                priority = random.randint(1, 5)
+                it.insert(job, priority)
+                plain.append((priority, job)); plain.sort()
+            elif plain:
+                assert it.peek() == plain[0][1] and it.remove() == plain.pop(0)[1]
+            else:
+                assert raises(IndexError, it.remove) and it.is_empty()
+
+# Expressions. Python itself works out the infix form.
+balanced = load("balanced-brackets", "readable")
+for _ in range(3000):
+    text = "".join(random.choices("()()[]{}a", k=random.randint(0, 9)))
+    left, was = text.replace("a", ""), None
+    while left != was:
+        left, was = left.replace("()", "").replace("[]", "").replace("{}", ""), left
+    assert balanced.is_balanced(text) == (left == ""), text
+
+to_postfix, to_prefix = load("infix-to-postfix", "readable").to_postfix, load("infix-to-prefix", "readable").to_prefix
+evaluate = load("evaluating-a-postfix-expression", "readable").evaluate
+
+
+def expression(n):
+    if n == 1:
+        return str(random.randint(1, 5))
+    k = random.randint(1, n - 1)
+    text = f"{expression(k)} {random.choice('+-*/')} {expression(n - k)}"
+    return f"({text})" if random.random() < 0.4 else text
+
+
+def value_of(work):
+    try:
+        return work()
+    except ZeroDivisionError:
+        return None
+
+
+for _ in range(2000):
+    text = expression(random.randint(1, 8))
+    want = value_of(lambda: eval(text))
+    assert want == value_of(lambda: evaluate(to_postfix(text))), text
+    # Read backwards, a prefix form is a postfix form in which the two values have changed places.
+    stack = []
+    for c in reversed(to_prefix(text).split()):
+        stack.append(c if c.isdigit() else f"({stack.pop()} {c} {stack.pop()})")
+    assert want == value_of(lambda: eval(stack[0])), text
+assert to_postfix("A ^ B ^ C") == "A B C ^ ^" and to_prefix("A ^ B ^ C") == "^ A ^ B C"
+assert to_postfix("A * B ^ C + D") == "A B C ^ * D +" and to_prefix("A * B ^ C + D") == "+ * A ^ B C D"
+assert evaluate("2 3 2 ^ ^") == 512 and evaluate("20 4 /") == 5
 print("python ok")

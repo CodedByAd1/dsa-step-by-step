@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseGraph, parseNumbers } from '../src/engine/parse.ts'
+import { parseBrackets, parseGraph, parseInfix, parseNumbers, parsePostfix, spaced } from '../src/engine/parse.ts'
 import { toRgb } from '../src/engine/paint.ts'
 import { colour } from '../src/lib/pseudo.ts'
 import { groups, ready, topics } from '../src/data/registry.ts'
+import { parsePolynomial } from '../src/topics/polynomial-addition-with-linked-lists/algo.ts'
+import type { Topic } from '../src/engine/types.ts'
 import { existsSync } from 'node:fs'
 
 test('typed numbers', () => {
@@ -20,6 +22,37 @@ test('typed graphs', () => {
   for (const bad of ['', 'A B', 'A B x', 'A A 3', 'A B -2', 'A B 1\nB A 2', 'A B 1\nC D 1']) assert.equal(typeof parseGraph(bad, 3), 'string', bad)
 })
 
+test('typed expressions', () => {
+  assert.deepEqual(parseInfix('a+ 12*(C−d) ', 9), ['A', '+', '12', '*', '(', 'C', '-', 'D', ')'])
+  assert.equal(spaced(['(', 'A', '+', 'B', ')', '*', 'C']), '(A + B) * C')
+  for (const bad of ['', 'A B', 'A +', '+ A', '()', 'A (B)', '(A', 'A)', '((A)', 'A + * B', 'A & B', 'A + 100', '-A', 'A+B+C+D+E+F']) assert.equal(typeof parseInfix(bad, 9), 'string', bad)
+  assert.deepEqual(parsePostfix('5 3+ 20 *', 9), ['5', '3', '+', '20', '*'])
+  for (const bad of ['', '5 3', '5 +', '+', '5 3 + -', '5 A +', '100 2 +', '1 2.5 +', '1 1 + 1 + 1 + 1 + 1 +']) assert.equal(typeof parsePostfix(bad, 9), 'string', bad)
+  assert.deepEqual(parseBrackets(' f( x ) ', 9), ['f', '(', 'x', ')'])
+  for (const bad of ['', 'abc', '(((((((((((']) assert.equal(typeof parseBrackets(bad, 9), 'string', bad)
+})
+
+test('typed polynomials', () => {
+  assert.deepEqual(parsePolynomial('4x - 2 + 5x^3', 6), [[5, 3], [4, 1], [-2, 0]])
+  assert.deepEqual(parsePolynomial('-x² + X + 3x^2', 6), [[2, 2], [1, 1]])
+  assert.deepEqual(parsePolynomial('7', 6), [[7, 0]])
+  for (const bad of ['', 'x +', '+', 'x - x', '5y', '5x^10', '100x', '60x + 60x', '3x^', 'x^3 + x^2 + x + 1', '5 x^2 x']) assert.equal(typeof parsePolynomial(bad, 3), 'string', bad)
+})
+
+test('every example can be used, and comes back as it was typed', async () => {
+  for (const slug of ready) {
+    const { text, input, start }: Topic = (await import(`../src/topics/${slug}/algo.ts`)).default
+    if (!text) continue
+    assert.deepEqual(text.read(text.show(start), input.phoneMax), start, slug)
+    for (const sample of text.samples) {
+      const value = text.read(sample, input.max)
+      assert.notEqual(typeof value, 'string', `${slug}: ${sample} ${value}`)
+      assert.deepEqual(text.read(text.show(value), input.max), value, slug)
+    }
+    assert.ok(text.samples.filter(s => typeof text.read(s, input.phoneMax) !== 'string').length > 1, `${slug} has too few examples for phones`)
+  }
+})
+
 test('theme colours', () => {
   assert.deepEqual(toRgb(' #1b45d1'), [27, 69, 209])
   assert.deepEqual(toRgb('#fff'), [255, 255, 255])
@@ -34,9 +67,11 @@ test('pseudocode colours', async () => {
   assert.equal(kinds(lines, 3), 'if:k height:f left:v 1:n return:k')
   assert.equal(kinds(lines, 4), '  // a note:c')
   assert.equal(kinds(lines, 6), 'best:v')
+  assert.equal(kinds(['  if c is a value, push(a c b)'], 0), 'if:k c:v push:f a:v c:v b:v', '“a” in a sentence is not a variable')
   for (const slug of ready) {
-    const { pseudo } = (await import(`../src/topics/${slug}/algo.ts`)).default
-    assert.deepEqual(colour(pseudo).map(line => line.map(t => t[0]).join('')), pseudo, `${slug}: colouring must not change the text`)
+    const topic: Topic = (await import(`../src/topics/${slug}/algo.ts`)).default
+    const all = typeof topic.pseudo === 'function' ? topic.ops!.actions.map(a => (topic.pseudo as Function)({ ops: [[a.op, 1, 1]] })) : [topic.pseudo]
+    for (const pseudo of all) assert.deepEqual(colour(pseudo).map(line => line.map(t => t[0]).join('')), pseudo, `${slug}: colouring must not change the text`)
   }
 })
 

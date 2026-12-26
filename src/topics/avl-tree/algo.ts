@@ -1,10 +1,10 @@
-import type { Box, Shape, Tone, Topic } from '../../engine/types.ts'
+import type { Box, Op, Shape, Tone, Topic } from '../../engine/types.ts'
 import { drawTree, type TreeDot } from '../../engine/tree.ts'
 import { clamp, plural, recorder } from '../../engine/record.ts'
 
-export type Op = ['insert' | 'delete' | 'search', number]
+export type TreeOp = ['insert' | 'delete' | 'search', number]
 /** The tree is rebuilt from every operation so far. Only the last one is animated. */
-export interface TreeInput { ops: Op[] }
+export interface TreeInput { ops: TreeOp[] }
 interface Node { key: number; left: Node | null; right: Node | null; h: number }
 interface State { nodes: TreeDot[]; hand: { key: number; at: string | null; side: -1 | 1; isNew: boolean } | null }
 
@@ -190,6 +190,13 @@ function run({ ops }: TreeInput) {
   return rec.frames
 }
 
+/** A key that is already there takes no room. */
+function full(ops: TreeInput['ops'], key: number, max: number) {
+  const keys = new Set<number>()
+  for (const [op, k] of ops) op === 'insert' ? keys.add(k) : op === 'delete' && keys.delete(k)
+  return keys.size >= max && !keys.has(key)
+}
+
 function draw(s: State, box: Box): Shape[] {
   const out = drawTree(s.nodes, { x: 14, y: 26, w: box.w - 40, h: box.h - 34 })
   if (s.hand) {
@@ -208,8 +215,13 @@ function draw(s: State, box: Box): Shape[] {
 const topic: Topic<TreeInput, State> = {
   slug: 'avl-tree',
   title: 'AVL tree',
-  input: { kind: 'tree', min: 0, max: 31, phoneMax: 15 },
-  start: { ops: [50, 25, 75, 15, 35, 60, 90, 30, 40].map((k): Op => ['insert', k]).concat([['insert', 45]]) },
+  input: { kind: 'ops', min: 1, max: 31, phoneMax: 15 },
+  ops: {
+    word: 'tree',
+    actions: [{ op: 'insert', label: 'Insert', takes: 'key', adds: true }, { op: 'delete', label: 'Delete', takes: 'key' }, { op: 'search', label: 'Search', takes: 'key', looks: true }],
+    full: full as (ops: Op[], key: number, max: number) => boolean,
+  },
+  start: { ops: [50, 25, 75, 15, 35, 60, 90, 30, 40].map((k): TreeOp => ['insert', k]).concat([['insert', 45]]) },
   legend: [['look', 'Being checked'], ['move', 'New, or out of balance'], ['focus', 'Taking part in the change'], ['done', 'Result']],
   pseudo: [
     'search(key)',

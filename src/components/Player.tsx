@@ -1,6 +1,7 @@
 'use client'
 import dynamic from 'next/dynamic'
 import { type KeyboardEvent, use, useCallback, useMemo, useRef, useState } from 'react'
+import { pseudoOf } from '../engine/record.ts'
 import type { Box, Topic } from '../engine/types.ts'
 import { Controls } from './Controls.tsx'
 import { InputPanel } from './Inputs.tsx'
@@ -19,6 +20,7 @@ export function Player({ slug }: { slug: string }) {
   const section = useRef<HTMLElement>(null)
   const [input, setInput] = useState(topic.start)
   const frames = useMemo(() => topic.run(input), [topic, input])
+  const pseudo = useMemo(() => pseudoOf(topic, input), [topic, input])
   const play = usePlayback(frames.length)
   const { state, note, line, counts } = frames[play.at]
   const draw = useCallback((box: Box) => topic.draw(state, box), [topic, state])
@@ -61,7 +63,7 @@ export function Player({ slug }: { slug: string }) {
         </div>
       </div>
       <div className="side">
-        <Pseudo lines={topic.pseudo} current={line} />
+        <Pseudo lines={pseudo} current={line} />
         <dl className="counts">
           {Object.entries(counts).map(([name, n]) => <div key={name}><dt>{name}</dt><dd>{n}</dd></div>)}
         </dl>

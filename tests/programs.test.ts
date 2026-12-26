@@ -19,6 +19,21 @@ const prints: Record<string, { py: string; cpp: string; optimized?: string }> = 
   'longest-common-subsequence': { py: 'ONE', cpp: 'ONE', optimized: '3' },
   'k-d-tree': { py: '(81, 35)', cpp: '81 35' },
   'external-merge-sort': { py: "['8', '17', '25', '42', '68', '91']", cpp: '8 17 25 42 68 91' },
+  ...Object.fromEntries(['singly-linked-list', 'doubly-linked-list', 'circular-linked-list', 'circular-doubly-linked-list'].map(s => [s, { py: '[42, 68, 53, 25, 91] 3', cpp: '42 68 53 25 91 3' }])),
+  'overflow-underflow-and-the-free-list': { py: 'overflow [25, 68, 42]', cpp: 'overflow 25 68 42' },
+  'reversing-a-linked-list': { py: '[8, 91, 25, 68, 17, 42]', cpp: '8 91 25 68 17 42' },
+  'merging-two-sorted-lists': { py: '[8, 17, 25, 34, 42, 53, 60, 91]', cpp: '8 17 25 34 42 53 60 91' },
+  'cycle-detection-tortoise-and-hare': { py: 'D None', cpp: 'D no loop' },
+  'polynomial-addition-with-linked-lists': { py: '[(5, 4), (4, 3), (9, 2), (11, 0)]', cpp: '5x^4 4x^3 9x^2 11x^0' },
+  ...Object.fromEntries(['stack-using-an-array', 'stack-using-a-linked-list'].map(s => [s, { py: '68 17 42', cpp: '68 17 42' }])),
+  ...Object.fromEntries(['queue-using-an-array', 'queue-using-a-linked-list', 'queue-using-two-stacks'].map(s => [s, { py: '42 17 68', cpp: '42 17 68' }])),
+  'circular-queue': { py: '17 68 25', cpp: '17 68 25' },
+  'deque': { py: '91 68 42', cpp: '91 68 42' },
+  'priority-queue': { py: 'B D A C', cpp: 'B D A C' },
+  'balanced-brackets': { py: 'True False', cpp: 'balanced not balanced' },
+  'infix-to-postfix': { py: 'A B C D - * +', cpp: 'A B C D - * +' },
+  'infix-to-prefix': { py: '- * + A B C D', cpp: '- * + A B C D' },
+  'evaluating-a-postfix-expression': { py: '48', cpp: '48' },
 }
 const sorted = { py: '[8, 17, 25, 42, 68, 91]', cpp: '8 17 25 42 68 91' }
 

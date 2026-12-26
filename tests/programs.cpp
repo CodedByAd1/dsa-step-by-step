@@ -2,6 +2,7 @@
 // The headers come first, so that including a program inside a namespace adds only its own code.
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <climits>
 #include <cmath>
 #include <cstdlib>
@@ -14,10 +15,88 @@
 #include <random>
 #include <set>
 #include <sstream>
+#include <stack>
+#include <stdexcept>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 #define main demo
+namespace singly1 {
+#include "../src/topics/singly-linked-list/readable.cpp"
+}
+namespace singly2 {
+#include "../src/topics/singly-linked-list/optimized.cpp"
+}
+namespace doubly1 {
+#include "../src/topics/doubly-linked-list/readable.cpp"
+}
+namespace doubly2 {
+#include "../src/topics/doubly-linked-list/optimized.cpp"
+}
+namespace circular1 {
+#include "../src/topics/circular-linked-list/readable.cpp"
+}
+namespace circular2 {
+#include "../src/topics/circular-doubly-linked-list/readable.cpp"
+}
+namespace freelist {
+#include "../src/topics/overflow-underflow-and-the-free-list/readable.cpp"
+}
+namespace reversing {
+#include "../src/topics/reversing-a-linked-list/readable.cpp"
+}
+namespace merging {
+#include "../src/topics/merging-two-sorted-lists/readable.cpp"
+}
+namespace cycle1 {
+#include "../src/topics/cycle-detection-tortoise-and-hare/readable.cpp"
+}
+namespace cycle2 {
+#include "../src/topics/cycle-detection-tortoise-and-hare/optimized.cpp"
+}
+namespace poly {
+#include "../src/topics/polynomial-addition-with-linked-lists/readable.cpp"
+}
+namespace stack1 {
+#include "../src/topics/stack-using-an-array/readable.cpp"
+}
+namespace stack2 {
+#include "../src/topics/stack-using-a-linked-list/readable.cpp"
+}
+namespace brackets {
+#include "../src/topics/balanced-brackets/readable.cpp"
+}
+namespace postfix {
+#include "../src/topics/infix-to-postfix/readable.cpp"
+}
+namespace prefix {
+#include "../src/topics/infix-to-prefix/readable.cpp"
+}
+namespace evaluating {
+#include "../src/topics/evaluating-a-postfix-expression/readable.cpp"
+}
+namespace queue1 {
+#include "../src/topics/queue-using-an-array/readable.cpp"
+}
+namespace queue2 {
+#include "../src/topics/queue-using-a-linked-list/readable.cpp"
+}
+namespace queue3 {
+#include "../src/topics/circular-queue/readable.cpp"
+}
+namespace queue4 {
+#include "../src/topics/queue-using-two-stacks/readable.cpp"
+}
+namespace deque1 {
+#include "../src/topics/deque/readable.cpp"
+}
+namespace priority1 {
+#include "../src/topics/priority-queue/readable.cpp"
+}
+namespace priority2 {
+#include "../src/topics/priority-queue/optimized.cpp"
+}
 namespace quick1 {
 #include "../src/topics/quick-sort-lomuto-partition/readable.cpp"
 }
@@ -185,6 +264,95 @@ bool inside(const std::string& s, const std::string& w) {
     return k == s.size();
 }
 
+template <class E, class Work> bool raises(Work work) {
+    try { work(); } catch (const E&) { return true; }
+    return false;
+}
+
+// A linked list against a plain vector.
+template <class L> void checkList() {
+    for (int t = 0; t < 300; t++) {
+        L numbers;
+        std::vector<int> plain;
+        for (int k = 0; k < 60; k++) {
+            int key = pick(1, 12), op = pick(0, 7);
+            auto at = std::find(plain.begin(), plain.end(), key);
+            if (op < 2) { numbers.insertLast(key); plain.push_back(key); }
+            else if (op == 2) { numbers.insertFirst(key); plain.insert(plain.begin(), key); }
+            else if (op == 3) {
+                int place = pick(0, (int)plain.size() + 2);
+                bool bad = place > (int)plain.size();
+                CHECK(raises<std::out_of_range>([&] { numbers.insertAt(key, place); }) == bad);
+                if (!bad) plain.insert(plain.begin() + place, key);
+            }
+            else if (op == 4) { numbers.deleteFirst(); if (!plain.empty()) plain.erase(plain.begin()); }
+            else if (op == 5) { numbers.deleteLast(); if (!plain.empty()) plain.pop_back(); }
+            else if (op == 6) { numbers.deleteKey(key); if (at != plain.end()) plain.erase(at); }
+            CHECK(numbers.keys() == plain);
+            at = std::find(plain.begin(), plain.end(), key);
+            CHECK(numbers.search(key) == (at == plain.end() ? -1 : at - plain.begin()));
+        }
+    }
+}
+
+// A stack or a queue against a plain vector. `add` and `take` call the right functions, and `room` is its size.
+template <class Q, class Add, class Take> void checkEnds(Q& it, bool stack, size_t room, Add add, Take take) {
+    std::vector<int> plain;
+    for (int k = 0; k < 600; k++) {
+        if (pick(0, 99) < 55) {
+            int key = pick(1, 99);
+            CHECK(raises<std::overflow_error>([&] { add(it, key); }) == (plain.size() == room));
+            if (plain.size() < room) plain.push_back(key);
+        } else if (plain.empty()) {
+            CHECK(raises<std::underflow_error>([&] { take(it); }) && raises<std::underflow_error>([&] { it.peek(); }));
+        } else {
+            int want = stack ? plain.back() : plain.front();
+            CHECK(it.peek() == want && take(it) == want);
+            plain.erase(stack ? plain.end() - 1 : plain.begin());
+        }
+        CHECK(it.isEmpty() == plain.empty());
+    }
+}
+
+template <class Q> void checkPriority() {
+    for (int t = 0; t < 200; t++) {
+        Q it;
+        std::set<std::pair<int, int>> plain;
+        for (int k = 0; k < 120; k++) {
+            if (pick(0, 9) < 6) { int p = pick(1, 5); it.insert(std::to_string(k), p); plain.insert({p, k}); }
+            else if (plain.empty()) CHECK(raises<std::underflow_error>([&] { it.remove(); }) && it.isEmpty());
+            else { CHECK(it.remove() == std::to_string(plain.begin()->second)); plain.erase(plain.begin()); }
+        }
+    }
+}
+
+std::string expression(int n) {
+    if (n == 1) return std::to_string(pick(1, 5));
+    int k = pick(1, n - 1);
+    std::string text = expression(k) + ' ' + "+-*/"[pick(0, 3)] + ' ' + expression(n - k);
+    return pick(0, 9) < 4 ? '(' + text + ')' : text;
+}
+// Works out an infix expression by cutting it at the last weakest operator, which is slow but simple.
+double cut(const std::string& s) {
+    for (const char* level : {"+-", "*/"}) {
+        int depth = 0;
+        for (int i = (int)s.size() - 1; i >= 0; i--) {
+            if (s[i] == ')') depth++;
+            if (s[i] == '(') depth--;
+            if (depth == 0 && s[i] != ' ' && std::string(level).find(s[i]) != std::string::npos) return evaluating::calculate(cut(s.substr(0, i)), s[i], cut(s.substr(i + 1)));
+        }
+    }
+    size_t open = s.find('(');
+    return open == std::string::npos ? std::stod(s) : cut(s.substr(open + 1, s.rfind(')') - open - 1));
+}
+double fromPrefix(std::istringstream& in) {
+    std::string c;
+    in >> c;
+    if (std::isdigit((unsigned char)c[0])) return std::stod(c);
+    double a = fromPrefix(in), b = fromPrefix(in);
+    return evaluating::calculate(a, c[0], b);
+}
+
 int main() {
     for (int t = 0; t < 2000; t++) {
         std::vector<int> a(pick(0, 90));
@@ -290,5 +458,103 @@ int main() {
         kd2::nearest(p2, 0, (int)p2.size(), 0, {qx, qy}, at, sq);
         CHECK(std::abs(std::sqrt(sq) - want) < 1e-9 && std::abs(std::hypot(p2[at][0] - qx, p2[at][1] - qy) - want) < 1e-9);
     }
+    checkList<singly1::SinglyLinkedList>();
+    checkList<singly2::SinglyLinkedList>();
+    checkList<doubly1::DoublyLinkedList>();
+    checkList<doubly2::DoublyLinkedList>();
+    checkList<circular1::CircularLinkedList>();
+    checkList<circular2::CircularDoublyLinkedList>();
+    for (int size : {0, 1, 6}) {
+        freelist::ListInMemory cells(size);
+        std::vector<int> plain;
+        for (int k = 0; k < 2000; k++) {
+            int key = pick(1, 9), op = pick(0, 3);
+            auto at = std::find(plain.begin(), plain.end(), key);
+            if (op < 2) {
+                CHECK(raises<std::overflow_error>([&] { cells.insertFirst(key); }) == ((int)plain.size() == size));
+                if ((int)plain.size() < size) plain.insert(plain.begin(), key);
+            } else if (op == 2 && plain.empty()) CHECK(raises<std::underflow_error>([&] { cells.deleteFirst(); }));
+            else if (op == 2) { CHECK(cells.deleteFirst() == plain.front()); plain.erase(plain.begin()); }
+            else { CHECK(cells.deleteKey(key) == (at != plain.end())); if (at != plain.end()) plain.erase(at); }
+            CHECK(cells.keys() == plain);
+        }
+    }
+    for (int t = 0; t < 1000; t++) {
+        std::vector<int> a(pick(0, 9)), b(pick(0, 9)), both;
+        for (int& v : a) v = pick(0, 20);
+        for (int& v : b) v = pick(0, 20);
+        CHECK(reversing::takeKeys(reversing::reverse(reversing::fromKeys(a))) == std::vector<int>(a.rbegin(), a.rend()));
+        std::sort(a.begin(), a.end());
+        std::sort(b.begin(), b.end());
+        std::merge(a.begin(), a.end(), b.begin(), b.end(), std::back_inserter(both));
+        CHECK(merging::takeKeys(merging::merge(merging::fromKeys(a), merging::fromKeys(b))) == both);
+        std::vector<std::pair<int, int>> p, q, sum;
+        for (int e = 9; e >= 0; e--) {
+            int x = pick(-2, 2), y = pick(-2, 2);
+            if (x) p.push_back({x, e});
+            if (y) q.push_back({y, e});
+            if (x + y) sum.push_back({x + y, e});
+        }
+        poly::Term *f = poly::fromPairs(p), *g = poly::fromPairs(q);
+        CHECK(poly::takePairs(poly::add(f, g)) == sum && poly::takePairs(f) == p && poly::takePairs(g) == q);
+    }
+    CHECK(!cycle1::findLoop(nullptr) && !cycle2::findLoop(nullptr));
+    for (int n = 1; n < 26; n++) for (int back = -1; back < n; back++) {
+        std::string keys = std::string("ABCDEFGHIJKLMNOPQRSTUVWXYZ").substr(0, n);
+        auto one = cycle1::makeList(keys, back);
+        auto two = cycle2::makeList(keys, back);
+        CHECK(cycle1::findLoop(&one[0]) == (back < 0 ? nullptr : &one[back]) && cycle2::findLoop(&two[0]) == (back < 0 ? nullptr : &two[back]));
+    }
+    for (int t = 0; t < 40; t++) {
+        auto push = [](auto& s, int v) { s.push(v); };
+        auto pop = [](auto& s) { return s.pop(); };
+        auto join = [](auto& q, int v) { q.enqueue(v); };
+        auto leave = [](auto& q) { return q.dequeue(); };
+        stack1::Stack s1(6);
+        stack2::Stack s2;
+        queue1::Queue q1(700);
+        queue2::Queue q2;
+        queue3::CircularQueue q3(6);
+        queue4::Queue q4;
+        checkEnds(s1, true, 6, push, pop);
+        checkEnds(s2, true, 9999, push, pop);
+        checkEnds(q1, false, 9999, join, leave);
+        checkEnds(q2, false, 9999, join, leave);
+        checkEnds(q3, false, 6, join, leave);
+        checkEnds(q4, false, 9999, join, leave);
+        deque1::Deque d(5);
+        std::vector<int> plain;
+        for (int k = 0; k < 300; k++) {
+            int key = pick(1, 99), op = pick(0, 3);
+            if (op < 2) {
+                CHECK(raises<std::overflow_error>([&] { op ? d.addRear(key) : d.addFront(key); }) == (plain.size() == 5));
+                if (plain.size() < 5) plain.insert(op ? plain.end() : plain.begin(), key);
+            } else if (plain.empty()) CHECK(raises<std::underflow_error>([&] { op == 2 ? d.removeRear() : d.removeFront(); }) && d.isEmpty());
+            else if (op == 2) { CHECK(d.removeRear() == plain.back()); plain.pop_back(); }
+            else { CHECK(d.removeFront() == plain.front()); plain.erase(plain.begin()); }
+        }
+    }
+    checkPriority<priority1::PriorityQueue>();
+    checkPriority<priority2::PriorityQueue>();
+    for (int t = 0; t < 5000; t++) {
+        std::string text, left;
+        for (int k = pick(0, 9); k > 0; k--) text += "()()[]{}a"[pick(0, 8)];
+        for (char c : text) if (c != 'a') left += c;
+        for (size_t n = left.size() + 1; n != left.size();) {
+            n = left.size();
+            for (const char* two : {"()", "[]", "{}"}) if (size_t at = left.find(two); at != std::string::npos) left.erase(at, 2);
+        }
+        CHECK(brackets::isBalanced(text) == left.empty());
+    }
+    for (int t = 0; t < 3000; t++) {
+        std::string text = expression(pick(1, 8));
+        double want = 0;
+        if (raises<std::invalid_argument>([&] { want = cut(text); })) continue;   // it divides by zero
+        std::istringstream in(prefix::toPrefix(text));
+        CHECK(evaluating::evaluate(postfix::toPostfix(text)) == want && fromPrefix(in) == want);
+    }
+    CHECK(postfix::toPostfix("A ^ B ^ C") == "A B C ^ ^" && prefix::toPrefix("A ^ B ^ C") == "^ A ^ B C");
+    CHECK(evaluating::evaluate("2 3 2 ^ ^") == 512);
+    CHECK(raises<std::invalid_argument>([] { evaluating::evaluate("5 0 /"); }));
     std::cout << "c++ ok\n";
 }

@@ -3,7 +3,7 @@ export type Token = [text: string, kind: '' | 'k' | 'f' | 'v' | 'n' | 'c']
 
 const CONTROL = new Set(['if', 'else', 'while', 'repeat', 'return', 'swap', 'skip'])
 
-/** Splits pseudocode into coloured parts. A name is a variable if a function receives it, a line sets it, it is alone in brackets, or it is one letter. */
+/** Splits pseudocode into coloured parts. A name is a variable if a function receives it, a line sets it, it is alone in brackets, or it is one letter other than the “a” in “a value”. */
 export function colour(lines: string[]): Token[][] {
   const names = new Set<string>()
   for (const line of lines) {
@@ -19,8 +19,9 @@ export function colour(lines: string[]): Token[][] {
     return [...line.matchAll(/(\w+)(\()?|\W+/g)].flatMap((m): Token[] => {
       const [all, word, call] = m
       if (!word) return [[all, '']]
+      const article = word === 'a' && /^ \w{2}/.test(line.slice(m.index + 1))
       const alone = line[m.index - 1] === '(' && line[m.index + all.length] === ')' // height(left)
-      const kind = call ? 'f' : CONTROL.has(word) || (loop && /^(for|each)$/.test(word)) ? 'k' : /^\d+$|^infinity$/.test(word) ? 'n' : names.has(word) || word.length === 1 || alone ? 'v' : ''
+      const kind = call ? 'f' : CONTROL.has(word) || (loop && /^(for|each)$/.test(word)) ? 'k' : /^\d+$|^infinity$/.test(word) ? 'n' : names.has(word) || (word.length === 1 && !article) || alone ? 'v' : ''
       return call ? [[word, kind], ['(', '']] : [[word, kind]]
     })
   })

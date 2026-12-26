@@ -111,7 +111,16 @@ function draw(s: State, box: Box): Shape[] {
 const topic: Topic<Words, State> = {
   slug: 'longest-common-subsequence',
   title: 'Longest common subsequence',
-  input: { kind: 'words', min: 1, max: 12, phoneMax: 8 },
+  input: { kind: 'text', min: 1, max: 12, phoneMax: 8 },
+  text: {
+    fields: ['First word', 'Second word'],
+    samples: [['STONE', 'LONGEST'], ['RAIPUR', 'RAIL'], ['PLANET', 'PLATE'], ['STREAM', 'MASTER'], ['CODING', 'DOING'], ['GRAPH', 'GAP']],
+    read(texts, max) {
+      const [x, y] = texts.map(t => t.trim().toUpperCase())
+      return [x, y].every(s => /^[A-Z0-9]+$/.test(s) && s.length <= max) ? { x, y } : `Use 1 to ${max} letters or digits in each word.`
+    },
+    show: ({ x, y }) => [x, y],
+  },
   start: { x: 'STONE', y: 'LONGEST' },
   legend: [['look', 'Cell being worked out'], ['focus', 'Cells it is worked out from'], ['done', 'Letter kept in the answer']],
   pseudo: [

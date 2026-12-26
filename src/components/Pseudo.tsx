@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { type CSSProperties, useEffect, useMemo, useRef } from 'react'
 import { colour } from '../lib/pseudo.ts'
 
 export function Pseudo({ lines, current }: { lines: string[]; current: number }) {
@@ -18,7 +18,7 @@ export function Pseudo({ lines, current }: { lines: string[]; current: number })
       <h2>Pseudocode</h2>
       <ol ref={list} tabIndex={0} aria-label="Pseudocode">
         {coloured.map((tokens, i) => (
-          <li key={i} className={/^\w/.test(lines[i]) ? 'head' : undefined} aria-current={i === current ? 'step' : undefined}>
+          <li key={i} className={/^\w/.test(lines[i]) ? 'head' : undefined} aria-current={i === current ? 'step' : undefined} style={{ '--in': lines[i].search(/\S|$/) + 4 } as CSSProperties}>
             {tokens.map(([text, kind], k) => (kind ? <span key={k} className={kind}>{text}</span> : text))}
           </li>
         ))}

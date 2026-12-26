@@ -2,12 +2,11 @@
 import { type FormEvent, type ReactNode, useState, useSyncExternalStore } from 'react'
 import { type GraphInput, graph, numbers, type Order, pickInt, points, shuffle } from '../engine/random.ts'
 import { parseGraph, parseNumbers } from '../engine/parse.ts'
-import type { Topic } from '../engine/types.ts'
-import type { Op, TreeInput } from '../topics/avl-tree/algo.ts'
+import type { Action, Op, OpsInput, Topic } from '../engine/types.ts'
+import type { Loop } from '../topics/cycle-detection-tortoise-and-hare/algo.ts'
 import type { KdInput } from '../topics/k-d-tree/algo.ts'
-import type { Words } from '../topics/longest-common-subsequence/algo.ts'
 
-interface Props<I> { value: I; onChange: (next: I) => void; min: number; max: number; heading: ReactNode }
+interface Props<I> { topic: Topic; value: I; onChange: (next: I) => void; min: number; max: number; heading: ReactNode }
 
 const submit = (run: () => void) => (e: FormEvent) => {
   e.preventDefault()
@@ -26,7 +25,7 @@ function Size({ label, value, min, max, onChange }: { label: string; value: numb
   )
 }
 
-export function NumbersInput({ value, onChange, min, max, heading }: Props<number[]>) {
+function NumbersInput({ topic, value, onChange, min, max, heading }: Props<number[]>) {
   const [text, setText] = useState(value.join(', '))
   const [problem, setProblem] = useState('')
   const [order, setOrder] = useState<Order>('random')
@@ -42,7 +41,7 @@ export function NumbersInput({ value, onChange, min, max, heading }: Props<numbe
     setOrder(o)
     onChange(next)
   }
-  const orders: [Order, string][] = [['random', 'Random'], ['nearly', 'Nearly sorted'], ['reversed', 'Reversed'], ['repeats', 'Many repeats']]
+  const orders: [Order, string][] = topic.input.plain ? [['random', 'Random numbers']] : [['random', 'Random'], ['nearly', 'Nearly sorted'], ['reversed', 'Reversed'], ['repeats', 'Many repeats']]
   return (
     <>
       <div className="choose">
@@ -69,40 +68,52 @@ export function NumbersInput({ value, onChange, min, max, heading }: Props<numbe
   )
 }
 
-const keysOf = (ops: Op[]) => {
-  const keys = new Set<number>()
-  for (const [op, k] of ops) op === 'insert' ? keys.add(k) : op === 'delete' && keys.delete(k)
-  return keys
-}
-
-function KeysInput({ value, onChange, max, heading }: Props<TreeInput>) {
-  const [text, setText] = useState("48")
+function OpsPanel({ topic, value, onChange, max, heading }: Props<OpsInput>) {
+  const { word, asks = 'Key', actions, top = 99, full } = topic.ops!
+  const fill = actions.find(a => a.adds)!
+  // Where only adding needs a key, a fresh one is ready after each press.
+  const onlyAdds = actions.every(a => !a.takes || a.adds)
+  const random = () => String(pickInt(1, top))
+  const [chosen, setChosen] = useState(fill)
+  const [key, setKey] = useState(String(Math.min(48, top)))
+  const [place, setPlace] = useState('2')
   const [problem, setProblem] = useState('')
-  const [size, setSize] = useState(9)
+  const [size, setSize] = useState(Math.min(5, max))
   const { ops } = value
-  const act = (op: Op[0]) => {
-    const key = Number(text)
-    if (!/^\d{1,2}$/.test(text.trim()) || key < 1) return setProblem('Enter a whole number from 1 to 99.')
-    const keys = keysOf(ops)
-    if (op === 'insert' && keys.size >= max && !keys.has(key)) return setProblem(`The tree is full at ${max} keys. Delete one first.`)
+  // Many buttons would push the picture down, so they become one list.
+  const many = actions.length > 4
+
+  const act = ({ op, takes, adds }: Action) => {
+    const whole = (text: string, low: number, high: number) => /^\d{1,2}$/.test(text.trim()) && Number(text) >= low && Number(text) <= high
+    if (takes && !whole(key, 1, top)) return setProblem(`Enter a whole number from 1 to ${top} as the ${asks.toLowerCase()}.`)
+    if (takes === 'place' && !whole(place, 0, 99)) return setProblem('Enter a position, such as 0, 1 or 2.')
+    const next: Op = !takes ? [op] : takes === 'key' ? [op, Number(key)] : [op, Number(key), Number(place)]
+    if (adds && full?.(ops, Number(key), max)) return setProblem(`The ${word} is full at ${max} keys. Delete one first.`)
     setProblem('')
-    // Searches change nothing, so old ones are dropped to keep replays short.
-    onChange({ ops: [...ops.filter(o => o[0] !== 'search'), [op, key]] })
+    if (onlyAdds && takes) setKey(random())
+    const looks = new Set(actions.filter(a => a.looks).map(a => a.op))
+    onChange({ ops: [...ops.filter(o => !looks.has(o[0])), next] })
   }
   const make = (n: number) => {
     setSize(n)
     setProblem('')
-    onChange({ ops: shuffle(Array.from({ length: 99 }, (_, i) => i + 1)).slice(0, n).map((k): Op => ['insert', k]) })
+    const keys = top < 99 ? Array.from({ length: n }, () => pickInt(1, top)) : shuffle(Array.from({ length: 99 }, (_, i) => i + 1)).slice(0, n)
+    onChange({ ops: keys.map((k): Op => [fill.op, k]) })
   }
+  const buttons = many ? [chosen] : actions
   return (
     <>
       <div className="choose">
         {heading}
-        <form className="row" onSubmit={submit(() => act('insert'))}>
-          <label>Key<input className="short" value={text} onChange={e => setText(e.target.value)} inputMode="numeric" autoComplete="off" /></label>
-          <button type="submit">Insert</button>
-          <button type="button" onClick={() => act('delete')}>Delete</button>
-          <button type="button" onClick={() => act('search')}>Search</button>
+        <form className="row" onSubmit={submit(() => act(many ? chosen : fill))}>
+          {many && <label className="what">What to do
+            <select value={chosen.op} onChange={e => setChosen(actions.find(a => a.op === e.target.value)!)}>
+              {actions.map(a => <option key={a.op} value={a.op}>{a.label}</option>)}
+            </select>
+          </label>}
+          <label>{asks}<input className="short" value={key} onChange={e => setKey(e.target.value)} disabled={many && !chosen.takes} inputMode="numeric" autoComplete="off" /></label>
+          {actions.some(a => a.takes === 'place') && <label>Position<input className="short" value={place} onChange={e => setPlace(e.target.value)} disabled={chosen.takes !== 'place'} inputMode="numeric" autoComplete="off" /></label>}
+          {buttons.map((a, i) => <button key={a.op} type={i ? 'button' : 'submit'} onClick={i ? () => act(a) : undefined}>{many ? 'Do it' : a.label}</button>)}
         </form>
         <Problem text={problem} />
       </div>
@@ -110,9 +121,9 @@ function KeysInput({ value, onChange, max, heading }: Props<TreeInput>) {
         <div className="chips">
           <button type="button" disabled={!ops.length} onClick={() => onChange({ ops: ops.slice(0, -1) })}>Undo last</button>
           <button type="button" disabled={!ops.length} onClick={() => onChange({ ops: [] })}>Clear</button>
-          <button type="button" onClick={() => make(size)}>Random tree</button>
+          <button type="button" onClick={() => make(size)}>Random {word}</button>
         </div>
-        <Size label="Keys in a random tree" value={size} min={1} max={max} onChange={make} />
+        <Size label={`Size of a random ${word}`} value={size} min={1} max={max} onChange={make} />
       </div>
     </>
   )
@@ -161,34 +172,64 @@ function EdgesInput({ value, onChange, max, heading }: Props<GraphInput>) {
   )
 }
 
-const PAIRS = [['STONE', 'LONGEST'], ['RAIPUR', 'RAIL'], ['PLANET', 'PLATE'], ['STREAM', 'MASTER'], ['CODING', 'DOING'], ['GRAPH', 'GAP']]
-
-function WordsInput({ value, onChange, max, heading }: Props<Words>) {
-  const [words, setWords] = useState(value)
+function TextInput({ topic, value, onChange, max, heading }: Props<unknown>) {
+  const { fields, samples, read, show } = topic.text!
+  const [texts, setTexts] = useState(() => show(value))
   const [problem, setProblem] = useState('')
-  const use = (w: Words) => {
-    const next = { x: w.x.trim().toUpperCase(), y: w.y.trim().toUpperCase() }
-    setWords(next)
-    if (![next.x, next.y].every(s => /^[A-Z0-9]+$/.test(s) && s.length <= max)) return setProblem(`Use 1 to ${max} letters or digits in each word.`)
-    setProblem('')
+  const [sample, setSample] = useState(0)
+  const use = (typed: string[]) => {
+    const next = read(typed, max)
+    setProblem(typeof next === 'string' ? next : '')
+    if (typeof next === 'string') return setTexts(typed)
+    setTexts(show(next))
     onChange(next)
   }
+  // An example that is too long for this screen is left out.
+  const fitting = samples.filter(s => typeof read(s, max) !== 'string')
   return (
     <>
       <div className="choose">
         {heading}
-        <form className="row" onSubmit={submit(() => use(words))}>
-          <label className="grow">First word<input value={words.x} onChange={e => setWords({ ...words, x: e.target.value })} autoComplete="off" autoCapitalize="characters" spellCheck={false} /></label>
-          <label className="grow">Second word<input value={words.y} onChange={e => setWords({ ...words, y: e.target.value })} autoComplete="off" autoCapitalize="characters" spellCheck={false} /></label>
-          <button type="submit">Use these</button>
+        <form className="row" onSubmit={submit(() => use(texts))}>
+          {fields.map((name, i) => (
+            <label className="grow" key={name}>{name}
+              <input value={texts[i]} onChange={e => setTexts(texts.map((old, k) => (k === i ? e.target.value : old)))} autoComplete="off" autoCapitalize="off" spellCheck={false} />
+            </label>
+          ))}
+          <button type="submit">Use {fields.length > 1 ? 'these' : 'this'}</button>
         </form>
         <Problem text={problem} />
       </div>
       <div className="extras">
         <button type="button" onClick={() => {
-          const [x, y] = PAIRS[(PAIRS.findIndex(p => p[0] === words.x) + 1) % PAIRS.length]
-          use({ x, y })
-        }}>Try another pair</button>
+          const next = (sample + 1) % fitting.length
+          setSample(next)
+          use(fitting[next])
+        }}>Try another example</button>
+      </div>
+    </>
+  )
+}
+
+function LoopInput({ value, onChange, min, max, heading }: Props<Loop>) {
+  const { n, back } = value
+  const letter = (i: number) => String.fromCharCode(65 + i)
+  return (
+    <>
+      <div className="choose">
+        {heading}
+        <div className="row">
+          <label>The last node, {letter(n - 1)}, points at
+            <select value={back ?? ''} onChange={e => onChange({ n, back: e.target.value === '' ? null : Number(e.target.value) })}>
+              <option value="">null, so no loop</option>
+              {Array.from({ length: n }, (_, i) => <option key={i} value={i}>{letter(i)}</option>)}
+            </select>
+          </label>
+          <button type="button" onClick={() => onChange({ n, back: pickInt(0, n - 1) })}>Random loop</button>
+        </div>
+      </div>
+      <div className="extras">
+        <Size label="Nodes" value={n} min={min} max={max} onChange={k => onChange({ n: k, back: back !== null && back >= k ? k - 1 : back })} />
       </div>
     </>
   )
@@ -239,7 +280,7 @@ function PointsInput({ value, onChange, max, heading }: Props<KdInput>) {
   )
 }
 
-const panels = { numbers: NumbersInput, tree: KeysInput, graph: EdgesInput, words: WordsInput, points: PointsInput } as const
+const panels = { numbers: NumbersInput, ops: OpsPanel, graph: EdgesInput, text: TextInput, points: PointsInput, loop: LoopInput } as const
 
 const never = () => () => {}
 
@@ -248,5 +289,5 @@ export function InputPanel({ topic, value, onChange, max, hint }: { topic: Topic
   // Until the page has started, a press on Insert would make the browser reload it and lose what was typed.
   const started = useSyncExternalStore(never, () => true, () => false)
   const heading = <div className="ask"><h2>Try your own</h2>{hint && <p>{hint}</p>}</div>
-  return <div className="inputs" inert={!started}><Panel value={value} onChange={onChange} min={topic.input.min} max={max} heading={heading} /></div>
+  return <div className="inputs" inert={!started}><Panel topic={topic} value={value} onChange={onChange} min={topic.input.min} max={max} heading={heading} /></div>
 }

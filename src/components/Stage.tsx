@@ -22,7 +22,7 @@ export function Stage({ draw, glide, label, onTap, children }: Props) {
     const p = (painter.current = createPainter(canvas.current!))
     const size = new ResizeObserver(([entry]) => {
       const { width: w, height: h } = entry.contentRect
-      if (!w || !h) return
+      if (w < 50 || h < 50) return // too small to see, and too small to draw in
       box.current = { w, h }
       p.resize(w, h)
       p.show(current.current(box.current), 0)
