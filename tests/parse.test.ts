@@ -1,0 +1,48 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { parseGraph, parseNumbers } from '../src/engine/parse.ts'
+import { toRgb } from '../src/engine/paint.ts'
+import { colour } from '../src/lib/pseudo.ts'
+import { groups, ready, topics } from '../src/data/registry.ts'
+import { existsSync } from 'node:fs'
+
+test('typed numbers', () => {
+  assert.deepEqual(parseNumbers(' 4, 17 8;99\n1 ', 2, 20), [4, 17, 8, 99, 1])
+  for (const bad of ['', '5', '1,2,3,4', '0 4', '-3 4', '100 4', '2.5 4', 'x 4']) assert.equal(typeof parseNumbers(bad, 2, 3), 'string', bad)
+})
+
+test('typed graphs', () => {
+  const g = parseGraph('a b 7\nB C 0; c a 12', 9)
+  assert.ok(typeof g !== 'string')
+  assert.deepEqual(g.edges, [['A', 'B', 7], ['B', 'C', 0], ['C', 'A', 12]])
+  assert.equal(g.start, 'A')
+  assert.ok(g.nodes.every(n => n.x >= 0 && n.x <= 1 && n.y >= 0 && n.y <= 1))
+  for (const bad of ['', 'A B', 'A B x', 'A A 3', 'A B -2', 'A B 1\nB A 2', 'A B 1\nC D 1']) assert.equal(typeof parseGraph(bad, 3), 'string', bad)
+})
+
+test('theme colours', () => {
+  assert.deepEqual(toRgb(' #1b45d1'), [27, 69, 209])
+  assert.deepEqual(toRgb('#fff'), [255, 255, 255])
+})
+
+test('pseudocode colours', async () => {
+  const kinds = (lines: string[], at: number) => colour(lines)[at].filter(t => t[1]).map(t => t.join(':')).join(' ')
+  const lines = ['insert(key)', '  search for key', '  for each edge to v', '    if height(left) > 1, return', '  // a note', '  best = infinity', '  keep best']
+  assert.equal(kinds(lines, 0), 'insert:f key:v')
+  assert.equal(kinds(lines, 1), 'key:v', '“for” in a sentence is not a loop')
+  assert.equal(kinds(lines, 2), 'for:k each:k v:v')
+  assert.equal(kinds(lines, 3), 'if:k height:f left:v 1:n return:k')
+  assert.equal(kinds(lines, 4), '  // a note:c')
+  assert.equal(kinds(lines, 6), 'best:v')
+  for (const slug of ready) {
+    const { pseudo } = (await import(`../src/topics/${slug}/algo.ts`)).default
+    assert.deepEqual(colour(pseudo).map(line => line.map(t => t[0]).join('')), pseudo, `${slug}: colouring must not change the text`)
+  }
+})
+
+test('every topic marked ready exists, with its text and code', () => {
+  for (const slug of [...ready, ...groups.flatMap(g => g.slugs)]) {
+    assert.ok(topics.some(t => t.slug === slug), slug)
+    for (const file of ['algo.ts', 'about.ts', 'readable.py', 'readable.cpp']) assert.ok(existsSync(new URL(`../src/topics/${slug}/${file}`, import.meta.url)), `${slug}/${file}`)
+  }
+})

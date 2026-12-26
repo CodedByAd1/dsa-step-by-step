@@ -1,0 +1,45 @@
+import type { Box, Shape, Tone } from './types.ts'
+import { clamp } from './record.ts'
+
+export interface Bar { id: number; v: number; slot: number; lane: 0 | 1; tone: Tone }
+export interface BarsState {
+  bars: Bar[]
+  /** Two lanes give an algorithm a second row to work in, such as the halves of a merge. */
+  lanes: 1 | 2
+  marks: { text: string; slot: number }[]
+  spans: { id: string; text: string; from: number; to: number; lane: 0 | 1 }[]
+}
+
+export function drawBars(s: BarsState, box: Box): Shape[] {
+  const n = s.bars.length
+  const pitch = Math.min(64, (box.w - 24) / n)
+  const left = (box.w - pitch * n) / 2
+  const x = (slot: number) => left + (slot + 0.5) * pitch
+  const lane = box.h / s.lanes
+  const foot = s.lanes === 1 ? 48 : 28
+  const base = (l: number) => (l + 1) * lane - foot
+  const tall = lane - foot - 26
+  const top = Math.max(1, ...s.bars.map(b => b.v))
+  const size = clamp(pitch * 0.5, 9, 16)
+  const out: Shape[] = []
+
+  for (const p of s.spans) {
+    const x1 = x(p.from) - pitch * 0.42
+    const x2 = x(p.to) + pitch * 0.42
+    const y = base(p.lane) + 6
+    out.push({ id: `s:${p.id}`, kind: 'line', x: x1, y, x2, y2: y, tone: 'soft', width: 2 })
+    if (x2 - x1 > p.text.length * 6.6) {
+      out.push({ id: `st:${p.id}`, kind: 'text', x: (x1 + x2) / 2, y: y + (s.lanes === 1 ? 31 : 13), tone: 'soft', text: p.text, size: 13 })
+    }
+  }
+  for (const b of s.bars) {
+    const h = Math.max(4, (b.v / top) * tall)
+    const y = base(b.lane)
+    out.push({ id: `b:${b.id}`, kind: 'box', x: x(b.slot), y: y - h / 2, w: pitch * 0.8, h, r: Math.min(4, pitch * 0.12), tone: b.tone })
+    out.push({ id: `v:${b.id}`, kind: 'text', x: x(b.slot), y: y - h - size * 0.75, tone: b.tone === 'dim' ? 'soft' : 'ink', text: String(b.v), size })
+  }
+  for (const m of s.marks) {
+    out.push({ id: `m:${m.text}`, kind: 'text', x: x(m.slot), y: base(0) + 19, tone: 'ink', text: m.text, size: 14 })
+  }
+  return out
+}
