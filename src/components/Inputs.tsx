@@ -1,5 +1,5 @@
 'use client'
-import { type FormEvent, type ReactNode, useState } from 'react'
+import { type FormEvent, type ReactNode, useState, useSyncExternalStore } from 'react'
 import { type GraphInput, graph, numbers, type Order, pickInt, points, shuffle } from '../engine/random.ts'
 import { parseGraph, parseNumbers } from '../engine/parse.ts'
 import type { Topic } from '../engine/types.ts'
@@ -236,8 +236,12 @@ function PointsInput({ value, onChange, max, heading }: Props<KdInput>) {
 
 const panels = { numbers: NumbersInput, tree: KeysInput, graph: EdgesInput, words: WordsInput, points: PointsInput } as const
 
+const never = () => () => {}
+
 export function InputPanel({ topic, value, onChange, max, hint }: { topic: Topic; value: any; onChange: (next: any) => void; max: number; hint?: string }) {
   const Panel = panels[topic.input.kind] as (p: Props<any>) => ReactNode
+  // Until the page has started, a press on Insert would make the browser reload it and lose what was typed.
+  const started = useSyncExternalStore(never, () => true, () => false)
   const heading = <div className="ask"><h2>Try your own</h2>{hint && <p>{hint}</p>}</div>
-  return <div className="inputs"><Panel value={value} onChange={onChange} min={topic.input.min} max={max} heading={heading} /></div>
+  return <div className="inputs" inert={!started}><Panel value={value} onChange={onChange} min={topic.input.min} max={max} heading={heading} /></div>
 }
