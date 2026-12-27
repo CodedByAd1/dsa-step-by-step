@@ -117,7 +117,7 @@ def scapegoat_rule(tree):
     assert n == tree.size and height - 1 <= math.log(max(1, tree.largest), 1.5) + 1e-9 and 3 * n >= 2 * tree.largest
 
 
-def key_rule(most, least, copies=False, level=True):
+def key_rule(most, least, upper=None, copies=False, level=True):
     def rule(tree):
         depths, leaves = set(), []
 
@@ -126,7 +126,7 @@ def key_rule(most, least, copies=False, level=True):
                 return
             kids = getattr(node, "kids", None) if level else node.links
             assert node.keys == sorted(set(node.keys)) and all(low <= k <= high if copies else low < k < high for k in node.keys)
-            assert len(node.keys) <= most and (node is tree.root or len(node.keys) >= (1 if copies and kids else least))
+            assert len(node.keys) <= most and (node is tree.root or len(node.keys) >= (upper if copies and kids else least))
             assert not kids or len(kids) == len(node.keys) + 1
             if level and not kids:
                 depths.add(depth)
@@ -153,10 +153,12 @@ KEEP = {
     "binary-search-tree": ("BinarySearchTree", lambda tree: binary_rule(tree.root)), "red-black-tree": ("RedBlackTree", red_black_rule),
     "splay-tree": ("SplayTree", lambda tree: parents_rule(tree.root)), "treap": (None, treap_rule), "scapegoat-tree": ("ScapegoatTree", scapegoat_rule),
     "multi-way-search-tree": ("MultiWayTree", key_rule(3, 1, level=False)), "2-3-4-tree": ("Tree234", key_rule(3, 1)),
-    "b-tree": ("BTree", key_rule(4, 2)), "b-plus-tree": ("BPlusTree", key_rule(3, 2, copies=True)), "skip-list": ("SkipList", lambda tree: None),
+    **{("b-tree", d): ("BTree", key_rule(d - 1, (d + 1) // 2 - 1)) for d in (3, 4, 5, 6)},
+    **{("b-plus-tree", d): ("BPlusTree", key_rule(d - 1, d // 2, (d + 1) // 2 - 1, copies=True)) for d in (3, 4, 5, 6)}, "skip-list": ("SkipList", lambda tree: None),
 }
 for topic, (name, rule) in KEEP.items():
-    module = load(topic, "readable")
+    topic, degree = topic if type(topic) is tuple else (topic, None)
+    module = load(topic, "readable", **({"DEGREE": degree} if degree else {}))
     for t in range(40):
         tree, plain = getattr(module, name)() if name else Functions(module), set()
         top = random.choice([8, 30, 200])

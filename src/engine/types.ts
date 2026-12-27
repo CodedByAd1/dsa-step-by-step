@@ -48,7 +48,7 @@ export type InputKind = 'numbers' | 'ops' | 'graph' | 'text' | 'points' | 'loop'
 /** One thing done to a structure: its name, then the key and the position if it needs them. Tries have words for keys. */
 export type Op<K = number> = [name: string, key?: K, place?: number]
 /** The structure is rebuilt from every operation so far. Only the last one is animated. */
-export interface OpsInput<K = number> { ops: Op<K>[] }
+export interface OpsInput<K = number> { ops: Op<K>[]; /** The most links of a node, in a tree where this can be chosen. */ degree?: number }
 export interface Action {
   op: string
   label: string
@@ -77,6 +77,10 @@ export interface Topic<I = any, S = any> {
     /** Keys are words. These are used to fill a random one. */
     words?: string[]
     full?(ops: Op<any>[], key: any, max: number): boolean
+    /** The degree at the start, if 3 to 6 can be chosen. */
+    degree?: number
+    /** How much of the usual number of keys the picture has room for at this degree, if not all. */
+    room?(degree: number): number
   }
   /** What the text panel asks for. A field with a list of choices is a menu. `read` returns the input, or a sentence saying how to fix the text. */
   text?: { /** Asks for more than the topics it is compared with, such as a sorted list. */ strict?: boolean; fields: (string | [name: string, choices: string[]])[]; samples: string[][]; read(texts: string[], max: number): I | string; show(input: I): string[]; /** Makes a random input of this size, for inputs that hold a list. */ make?(size: number): I; size?(input: I): number }

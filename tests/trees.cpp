@@ -67,12 +67,15 @@ namespace multiway {
 namespace two34 {
 #include "../src/topics/2-3-4-tree/readable.cpp"
 }
+// Without const, the test can also try the other degrees.
+#define const
 namespace btree {
 #include "../src/topics/b-tree/readable.cpp"
 }
 namespace bplus {
 #include "../src/topics/b-plus-tree/readable.cpp"
 }
+#undef const
 namespace skip {
 #include "../src/topics/skip-list/readable.cpp"
 }
@@ -298,8 +301,14 @@ int main() {
     });
     behaves<multiway::MultiWayTree>([](auto& t) { CHECK(!t.root || (!t.root->keys.empty() && t.root->keys.size() <= 3)); });
     behaves<two34::Tree234>([](auto& t) { filled(t.root, 3, 1, 1, false); });
-    behaves<btree::BTree>([](auto& t) { filled(t.root, 4, 2, 2, false); });
-    behaves<BPlus>([](auto& t) { filled(t.root, 3, 2, 1, true); });
+    for (int d = 3; d <= 6; d++) {
+        int least = (d + 1) / 2 - 1;
+        btree::DEGREE = bplus::DEGREE = d;
+        btree::MOST = bplus::MOST = d - 1;
+        btree::LEAST = least;
+        behaves<btree::BTree>([=](auto& t) { filled(t.root, d - 1, least, least, false); });
+        behaves<BPlus>([=](auto& t) { filled(t.root, d - 1, d / 2, least, true); });
+    }
     behaves<skip::SkipList>([](auto&) {});
     spells<trie::Trie>();
     spells<radix::RadixTree>();

@@ -70,7 +70,7 @@ function NumbersInput({ topic, value, onChange, min, max, heading }: Props<numbe
 }
 
 function OpsPanel({ topic, value, onChange, max, heading }: Props<OpsInput<any>>) {
-  const { word, asks = 'Key', actions, top = 99, second = ['Position', 0, 99], words, full } = topic.ops!
+  const { word, asks = 'Key', actions, top = 99, second = ['Position', 0, 99], words, full, degree } = topic.ops!
   const fill = actions.find(a => a.adds)!
   // Where only adding needs a key, a fresh one is ready after each press.
   const onlyAdds = actions.every(a => !a.takes || a.adds)
@@ -83,7 +83,7 @@ function OpsPanel({ topic, value, onChange, max, heading }: Props<OpsInput<any>>
   const [size, setSize] = useState(Math.min(5, max))
   const { ops } = value
   // Many buttons would push the picture down, so they become one list.
-  const many = actions.length > 4
+  const many = actions.length > (degree ? 3 : 4)
 
   const act = ({ op, takes, adds }: Action) => {
     const whole = (text: string, low: number, high: number) => /^\d{1,2}$/.test(text.trim()) && Number(text) >= low && Number(text) <= high
@@ -96,13 +96,13 @@ function OpsPanel({ topic, value, onChange, max, heading }: Props<OpsInput<any>>
     setProblem('')
     if (onlyAdds && takes) setKey(random())
     const looks = new Set(actions.filter(a => a.looks).map(a => a.op))
-    onChange({ ops: [...ops.filter(o => !looks.has(o[0])), next] })
+    onChange({ ...value, ops: [...ops.filter(o => !looks.has(o[0])), next] })
   }
   const make = (n: number) => {
     setSize(n)
     setProblem('')
     const keys = words ? shuffle(words.slice()).slice(0, n) : top < 99 ? Array.from({ length: n }, () => pickInt(1, top)) : shuffle(Array.from({ length: 99 }, (_, i) => i + 1)).slice(0, n)
-    onChange({ ops: keys.map((k): Op<any> => (fill.takes === 'place' ? [fill.op, k, pickInt(low, high)] : [fill.op, k])) })
+    onChange({ ...value, ops: keys.map((k): Op<any> => (fill.takes === 'place' ? [fill.op, k, pickInt(low, high)] : [fill.op, k])) })
   }
   const buttons = many ? [chosen] : actions
   return (
@@ -110,6 +110,11 @@ function OpsPanel({ topic, value, onChange, max, heading }: Props<OpsInput<any>>
       <div className="choose">
         {heading}
         <form className="row" onSubmit={submit(() => act(many ? chosen : fill))}>
+          {degree && <label>Degree
+            <select value={value.degree ?? degree} onChange={e => onChange({ ...value, degree: Number(e.target.value) })}>
+              {[3, 4, 5, 6].map(d => <option key={d}>{d}</option>)}
+            </select>
+          </label>}
           {many && <label className="what">What to do
             <select value={chosen.op} onChange={e => setChosen(actions.find(a => a.op === e.target.value)!)}>
               {actions.map(a => <option key={a.op} value={a.op}>{a.label}</option>)}
@@ -123,8 +128,8 @@ function OpsPanel({ topic, value, onChange, max, heading }: Props<OpsInput<any>>
       </div>
       <div className="extras">
         <div className="chips">
-          <button type="button" disabled={!ops.length} onClick={() => onChange({ ops: ops.slice(0, -1) })}>Undo last</button>
-          <button type="button" disabled={!ops.length} onClick={() => onChange({ ops: [] })}>Clear</button>
+          <button type="button" disabled={!ops.length} onClick={() => onChange({ ...value, ops: ops.slice(0, -1) })}>Undo last</button>
+          <button type="button" disabled={!ops.length} onClick={() => onChange({ ...value, ops: [] })}>Clear</button>
           <button type="button" onClick={() => make(size)}>Random {word}</button>
         </div>
         <Size label={`Size of a random ${word}`} value={size} min={1} max={max} onChange={make} />

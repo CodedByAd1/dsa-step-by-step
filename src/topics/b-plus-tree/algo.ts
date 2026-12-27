@@ -4,11 +4,12 @@ import { codeFor } from '../../engine/lists.ts'
 import { plural } from '../../engine/record.ts'
 import { inserts, listed, missing, treeActions, treeInput, treeOps } from '../../engine/searchtree.ts'
 
-/** A node of order 4 has at most 4 links and 3 keys. */
-const MOST = 3
-const least = (n: KeyNode) => (n.kids.length ? 1 : 2)
+const DEGREE = 4
 
-function run({ ops }: OpsInput) {
+function run({ ops, degree = DEGREE }: OpsInput) {
+  /** A node of degree 4 has at most 4 links and 3 keys. Leaves and the nodes above must both be half full. */
+  const MOST = degree - 1
+  const least = (n: KeyNode) => (n.kids.length ? Math.ceil(degree / 2) - 1 : degree >> 1)
   const t = keyTree(true)
   return t.play(ops, {
     search(key) {
@@ -56,15 +57,15 @@ function run({ ops }: OpsInput) {
       t.edges.clear()
       let node: KeyNode = leaf
       t.paint([node, 'move', key])
-      t.say(2, `This is the leaf where ${key} belongs, so put it in. ${node.keys.length > MOST ? 'Now the leaf has 4 keys, one too many.' : `The leaf has ${plural(node.keys.length, 'key')}, and there is room for ${MOST}.`}`)
+      t.say(2, `This is the leaf where ${key} belongs, so put it in. ${node.keys.length > MOST ? `Now the leaf has ${degree} keys, one too many.` : `The leaf has ${plural(node.keys.length, 'key')}, and there is room for ${MOST}.`}`)
       while (node.keys.length > MOST) {
         const isRoot = node === t.root
         const isLeaf = !node.kids.length
         const { up, right, parent } = t.split(node)
         t.paint([node, 'focus'], [right, 'focus', ...(isLeaf ? [up] : [])], [parent, 'look', up])
         t.say(isLeaf ? 4 : 5, isLeaf
-          ? `Split the leaf in two. ${t.names(right)} go into a new leaf. A copy of ${up} goes up as a guide${isRoot ? ', in a new root' : ''}, and ${up} itself stays in the leaf.`
-          : `The node above has 4 guides now, one too many. Split it. ${up} goes up ${isRoot ? 'into a new root' : 'to the parent'}. No copy stays behind, because a guide is needed only once.`)
+          ? `Split the leaf in two. ${t.names(right)} ${right.keys.length > 1 ? 'go' : 'goes'} into a new leaf. A copy of ${up} goes up as a guide${isRoot ? ', in a new root' : ''}, and ${up} itself stays in the leaf.`
+          : `The node above has ${degree} guides now, one too many. Split it. ${up} goes up ${isRoot ? 'into a new root' : 'to the parent'}. No copy stays behind, because a guide is needed only once.`)
         node = parent
       }
       t.paint()
@@ -84,7 +85,7 @@ function run({ ops }: OpsInput) {
       t.say(2, `Found ${key} in its leaf. Take it out.`)
       node.keys.splice(at, 1)
       t.paint([node, 'look'])
-      if (!node.keys.length) {
+      if (!t.root!.keys.length) {
         t.root = null
         return t.say(2, `${key} is gone. The tree is empty now.`)
       }
@@ -96,7 +97,7 @@ function run({ ops }: OpsInput) {
         const [left, right] = [parent.kids[i - 1], parent.kids[i + 1]]
         const rich = [left, right].find(m => m && m.keys.length > least(m))
         t.paint([node, 'move'], [rich ?? left ?? right, 'focus'], [parent, 'look'])
-        t.say(rich ? 4 : 3, `${isLeaf ? 'A leaf needs at least 2 keys, but this one has 1.' : 'This node has no guide left, so it needs help.'} ${rich ? `Its neighbour with ${t.names(rich)} has one to spare.` : 'No neighbour has one to spare.'}`)
+        t.say(rich ? 4 : 3, `${isLeaf ? 'A leaf' : 'A node above the leaves'} needs at least ${plural(least(node), isLeaf ? 'key' : 'guide')}, but this one has ${node.keys.length || 'none'}. ${rich ? `Its neighbour with ${t.names(rich)} has one to spare.` : 'No neighbour has one to spare.'}`)
         if (rich) {
           const down = parent.keys[rich === left ? i - 1 : i]
           const { spare, guide: now } = t.borrow(parent, i, rich === left)
@@ -122,17 +123,17 @@ const topic: Topic<OpsInput, KeyState> = {
   slug: 'b-plus-tree',
   title: 'B+ tree',
   input: treeInput,
-  ops: { ...treeOps, actions: [...treeActions, { op: 'from', label: 'List from key', takes: 'key', looks: true }] },
+  ops: { ...treeOps, degree: DEGREE, room: d => (d === 3 ? 2 / 3 : 1), actions: [...treeActions, { op: 'from', label: 'List from key', takes: 'key', looks: true }] },
   start: { ops: inserts(50, 20, 80, 10, 30, 60, 90, 40, 70, 35, 45) },
   legend: [['look', 'Being read'], ['move', 'New, or too empty'], ['focus', 'Taking part'], ['done', 'Result'], ['sheet', 'Guide']],
-  pseudo: codeFor({
+  pseudo: input => codeFor({
     search: ['search(key)', '  go down to the leaf where key belongs', '  if key is in the leaf, return it', '  return not found'],
     from: ['listFrom(key)', '  go down to the leaf where key belongs', '  while leaf != null', '    read its keys that are not below key', '    // no need to go back up', '    leaf = next leaf'],
     insert: [
       'insert(key)',
       '  go down to the leaf where key belongs',
       '  put key in the leaf, in sorted order',
-      '  while a node has 4 keys',
+      `  while a node has ${input.degree ?? DEGREE} keys`,
       '    leaf: split it, copy the middle key up',
       '    else: split it, move the middle key up',
     ],
@@ -146,7 +147,7 @@ const topic: Topic<OpsInput, KeyState> = {
       '    join the two nodes',
       '  if the root is empty, its child is the root',
     ],
-  }, 'insert'),
+  }, 'insert')(input),
   run,
   draw: drawKeyTree,
 }

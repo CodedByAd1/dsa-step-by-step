@@ -4,6 +4,7 @@ export const about: About = {
   idea: 'A B-tree that keeps every key in a leaf. The nodes above hold only guides, and the leaves are linked in a row.',
   picture: 'A phone book. The letters at the edge only help you to open the right page. All the numbers are on the pages, and you can simply turn to the next page and read on.',
   how: [
+    'The degree, also called the order, is the most links a node may have. A node holds one key less than that. Choose 3 to 6 and watch the tree get lower.',
     'Guides are copies of keys. A search follows them down and always ends in a leaf. Keys from a guide on are to its right.',
     'When a leaf has too many keys, split it and copy the middle key up. When a node of guides is too full, its middle guide moves up.',
     'After a delete, a leaf with too few keys borrows from a neighbour or joins it. A guide may stay even when its key is gone, because it still shows the right way.',

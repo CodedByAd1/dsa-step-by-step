@@ -1,7 +1,7 @@
 'use client'
 import dynamic from 'next/dynamic'
 import { type KeyboardEvent, use, useCallback, useMemo, useRef, useState } from 'react'
-import { pseudoOf } from '../engine/record.ts'
+import { pseudoOf, roomFor, shorten } from '../engine/record.ts'
 import type { Box, Topic } from '../engine/types.ts'
 import { Controls } from './Controls.tsx'
 import { InputPanel } from './Inputs.tsx'
@@ -18,7 +18,11 @@ export function Player({ slug }: { slug: string }) {
   const topic: Topic = use(loadTopic(slug))
   const small = useSmall()
   const section = useRef<HTMLElement>(null)
-  const [input, setInput] = useState(topic.start)
+  const [chosen, setInput] = useState(topic.start)
+  const usual = small ? topic.input.phoneMax : topic.input.max
+  const degree = topic.ops?.degree && (chosen.degree ?? topic.ops.degree)
+  const max = degree ? roomFor(topic, degree, usual) : usual
+  const input = useMemo(() => (degree ? shorten(topic, chosen, max) : chosen), [topic, chosen, degree, max])
   const frames = useMemo(() => topic.run(input), [topic, input])
   const pseudo = useMemo(() => pseudoOf(topic, input), [topic, input])
   const play = usePlayback(frames.length)
@@ -40,7 +44,7 @@ export function Player({ slug }: { slug: string }) {
 
   return (
     <section className={topic.tall ? 'player tall' : 'player'} ref={section} onKeyDown={keys} aria-label={`${topic.title} animation`}>
-      <InputPanel topic={topic} value={input} onChange={change} max={small ? topic.input.phoneMax : topic.input.max} hint={input.dims === 3 ? undefined : topic.tapHint} />
+      <InputPanel topic={topic} value={input} onChange={change} max={max} hint={input.dims === 3 ? undefined : topic.tapHint} />
       <div className="left">
         <p className="note" aria-live={play.playing ? 'off' : 'polite'}>{note}</p>
         <Stage

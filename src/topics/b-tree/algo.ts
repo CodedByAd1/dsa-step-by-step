@@ -4,11 +4,12 @@ import { codeFor } from '../../engine/lists.ts'
 import { plural } from '../../engine/record.ts'
 import { inserts, missing, treeInput, treeOps } from '../../engine/searchtree.ts'
 
-/** A node of order 5 has at most 5 links and 4 keys. */
-const MOST = 4
-const LEAST = 2
+const DEGREE = 5
+/** A node of degree 5 has at most 5 links and 4 keys, and at least 3 links and 2 keys. */
+const limits = (degree = DEGREE) => ({ MOST: degree - 1, LEAST: Math.ceil(degree / 2) - 1 })
 
-function run({ ops }: OpsInput) {
+function run({ ops, degree }: OpsInput) {
+  const { MOST, LEAST } = limits(degree)
   const t = keyTree()
   return t.play(ops, {
     search: keySearch(t),
@@ -31,12 +32,13 @@ function run({ ops }: OpsInput) {
       t.tones.set(`k:${key}`, 'move')
       t.say(2, `This is the leaf where ${key} belongs, so put it in. ${node.keys.length > MOST ? `Now the leaf has ${node.keys.length} keys, one too many.` : `The leaf has ${plural(node.keys.length, 'key')}, and there is room for ${MOST}.`}`)
       while (node.keys.length > MOST) {
-        t.paint([node, 'move', node.keys[MOST / 2]])
-        t.say(3, `A node of this tree may hold ${MOST} keys, but this one has ${node.keys.length}. The middle one is ${node.keys[MOST / 2]}.`)
+        const middle = node.keys[node.keys.length >> 1]
+        t.paint([node, 'move', middle])
+        t.say(3, `A node of this tree may hold ${MOST} keys, but this one has ${node.keys.length}. ${MOST % 2 ? 'Take the larger one of the two in the middle:' : 'The middle one is'} ${middle}.`)
         const isRoot = node === t.root
         const { up, right, parent } = t.split(node)
         t.paint([node, 'focus'], [right, 'focus'], [parent, 'look', up])
-        t.say(isRoot ? 6 : 5, `Split the node. ${node.keys.join(' and ')} stay, ${right.keys.join(' and ')} go into a new node, and ${up} goes up ${isRoot ? 'and becomes the new root. The tree is one level higher now' : 'to the parent'}.`)
+        t.say(isRoot ? 6 : 5, `Split the node. ${t.names(node)} ${node.keys.length > 1 ? 'stay' : 'stays'}, ${t.names(right)} ${right.keys.length > 1 ? 'go' : 'goes'} into a new node, and ${up} goes up ${isRoot ? 'and becomes the new root. The tree is one level higher now' : 'to the parent'}.`)
         node = parent
       }
       t.paint()
@@ -68,7 +70,7 @@ function run({ ops }: OpsInput) {
         t.say(4, `Found ${key} in a leaf, so it can be taken out.`)
         node.keys.splice(at, 1)
         t.paint([node, 'look'])
-        if (!node.keys.length) {
+        if (!t.root!.keys.length) {
           t.root = null
           return t.say(4, `${key} is gone. The tree is empty now.`)
         }
@@ -79,7 +81,7 @@ function run({ ops }: OpsInput) {
         const [left, right] = [parent.kids[i - 1], parent.kids[i + 1]]
         const rich = [left, right].find(m => m && m.keys.length > LEAST)
         t.paint([node, 'move'], [rich ?? left ?? right, 'focus'], [parent, 'look'])
-        t.say(rich ? 6 : 5, `This node has only ${plural(node.keys.length, 'key')}, but every node except the root needs at least ${LEAST}. ${rich ? `Its neighbour with ${t.names(rich)} has one to spare.` : 'No neighbour has a key to spare.'}`)
+        t.say(rich ? 6 : 5, `This node has ${node.keys.length ? `only ${plural(node.keys.length, 'key')}` : 'no keys'}, but every node except the root needs at least ${LEAST}. ${rich ? `Its neighbour with ${t.names(rich)} has one to spare.` : 'No neighbour has a key to spare.'}`)
         if (rich) {
           const down = parent.keys[rich === left ? i - 1 : i]
           const { spare } = t.borrow(parent, i, rich === left)
@@ -104,17 +106,17 @@ const topic: Topic<OpsInput, KeyState> = {
   slug: 'b-tree',
   title: 'B-tree',
   input: treeInput,
-  ops: treeOps,
+  ops: { ...treeOps, degree: DEGREE },
   start: { ops: inserts(50, 20, 80, 10, 30, 60, 90, 40, 70, 25, 35, 27, 15) },
   legend: [['look', 'Being read'], ['move', 'New, or too full or too empty'], ['focus', 'Taking part'], ['done', 'Result']],
-  pseudo: codeFor({
+  pseudo: input => codeFor({
     search: keySearchCode,
     insert: [
       'insert(key)',
       '  go down to the leaf where key belongs',
       '  put key in the leaf, in sorted order',
-      '  while a node has 5 keys',
-      '    split it into two nodes with 2 keys',
+      `  while a node has ${limits(input.degree).MOST + 1} keys`,
+      '    split it into two nodes',
       '    its middle key goes up to the parent',
       '    or becomes the new root',
     ],
@@ -124,13 +126,13 @@ const topic: Topic<OpsInput, KeyState> = {
       '  if key is not in a leaf',
       '    the next larger key takes its place',
       '  take the key out of the leaf',
-      '  while a node has fewer than 2 keys',
-      '    if a neighbour has more than 2 keys',
+      `  while a node has fewer than ${plural(limits(input.degree).LEAST, 'key')}`,
+      `    if a neighbour has more than ${plural(limits(input.degree).LEAST, 'key')}`,
       '      borrow one through the parent, return',
       '    join a neighbour and the key between',
       '  if the root is empty, its child is the root',
     ],
-  }, 'insert'),
+  }, 'insert')(input),
   run,
   draw: drawKeyTree,
 }

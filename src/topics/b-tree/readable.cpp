@@ -3,7 +3,9 @@
 #include <vector>
 using namespace std;
 
-const int MOST = 4, LEAST = 2;           // keys in one node. The root may have fewer.
+const int DEGREE = 5;                    // the most children of a node. Try 3 to 6.
+const int MOST = DEGREE - 1;             // keys in one node
+const int LEAST = (DEGREE + 1) / 2 - 1;  // the root may have fewer
 
 struct Node {
     vector<int> keys;
@@ -23,7 +25,7 @@ bool has(const Node* node, int i, int key) {
 
 // Child i has too many keys. Splits it, and moves its middle key up.
 void split(Node* parent, int i) {
-    const int middle = MOST / 2;
+    const int middle = DEGREE / 2;
     Node* child = parent->kids[i];
     Node* right = new Node;
     right->keys.assign(child->keys.begin() + middle + 1, child->keys.end());

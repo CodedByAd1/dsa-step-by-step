@@ -1,4 +1,6 @@
-MOST, LEAST = 4, 2                       # keys in one node. The root may have fewer.
+DEGREE = 5                               # the most children of a node. Try 3 to 6.
+MOST = DEGREE - 1                        # keys in one node
+LEAST = (DEGREE + 1) // 2 - 1            # the root may have fewer
 
 
 class Node:
@@ -21,7 +23,7 @@ def has(node, i, key):
 
 def split(parent, i):
     """Child i has too many keys. Split it, and move its middle key up."""
-    child, middle = parent.kids[i], MOST // 2
+    child, middle = parent.kids[i], DEGREE // 2
     parent.keys.insert(i, child.keys[middle])
     parent.kids.insert(i + 1, Node(child.keys[middle + 1:], child.kids[middle + 1:]))
     child.keys, child.kids = child.keys[:middle], child.kids[:middle + 1]

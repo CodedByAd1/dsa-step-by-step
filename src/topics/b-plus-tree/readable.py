@@ -1,4 +1,5 @@
-MOST = 3                                 # keys in one node
+DEGREE = 4                               # the most children of a node. Try 3 to 6.
+MOST = DEGREE - 1                        # keys in one node
 
 
 class Node:
@@ -18,7 +19,7 @@ def child_for(node, key):
 
 def split(parent, i):
     """Child i has too many keys. Split it in two."""
-    child, middle = parent.kids[i], (MOST + 1) // 2
+    child, middle = parent.kids[i], DEGREE // 2
     up = child.keys[middle]
     if child.kids:                                           # the middle guide moves up
         right = Node(child.keys[middle + 1:], child.kids[middle + 1:])
@@ -43,7 +44,7 @@ def put(node, key):
 
 
 def least(node):
-    return 1 if node.kids else 2
+    return (DEGREE + 1) // 2 - 1 if node.kids else DEGREE // 2
 
 
 def remove(node, key):

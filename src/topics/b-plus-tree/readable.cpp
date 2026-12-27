@@ -3,14 +3,15 @@
 #include <vector>
 using namespace std;
 
-const int MOST = 3;                      // keys in one node
+const int DEGREE = 4;                    // the most children of a node. Try 3 to 6.
+const int MOST = DEGREE - 1;             // keys in one node
 
 struct Node {
     vector<int> keys;                    // in a leaf the real keys, above it only guides
     vector<Node*> kids;                  // empty in a leaf
     Node* next = nullptr;                // the next leaf
     bool isLeaf() const { return kids.empty(); }
-    int least() const { return isLeaf() ? 2 : 1; }
+    int least() const { return isLeaf() ? DEGREE / 2 : (DEGREE + 1) / 2 - 1; }
 };
 
 // Which child leads to key? Keys from a guide on are to its right.
@@ -22,7 +23,7 @@ int childFor(const Node* node, int key) {
 
 // Child i has too many keys. Splits it in two.
 void split(Node* parent, int i) {
-    const int middle = (MOST + 1) / 2;
+    const int middle = DEGREE / 2;
     Node* child = parent->kids[i];
     Node* right = new Node;
     int up = child->keys[middle];
