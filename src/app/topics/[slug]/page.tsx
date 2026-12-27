@@ -61,7 +61,7 @@ export default async function Page({ params }: Props) {
           <h2>What it costs</h2>
           <table>
             <thead><tr><th scope="col">Measure</th><th scope="col">Cost</th><th scope="col">Why</th></tr></thead>
-            <tbody>{about.cost.map(c => <tr key={c.name}><th scope="row">{c.name}</th><td>{c.value}</td><td>{c.why}</td></tr>)}</tbody>
+            <tbody>{about.cost.map(c => <tr key={c.name}><th scope="row">{c.name}</th><td>{c.value.replace(/\([^)]*\)/g, o => o.replaceAll(' ', '\u00a0'))}</td><td>{c.why}</td></tr>)}</tbody>
           </table>
           {rivals && <p><Link prefetch={false} href="/compare">Compare it with another algorithm</Link></p>}
         </section>

@@ -10,6 +10,8 @@ export interface Board {
   /** Names beside the rows and above the columns. */
   rows?: string[]
   cols?: string[]
+  /** Names for the columns that stay the same when they change places, so that they glide. */
+  keys?: string[]
 }
 /** Boards next to each other. A text between two of them is a sign, such as ×. */
 export type Line = (Board | string)[]
@@ -65,12 +67,12 @@ export function drawBoards({ ways }: Boards, box: Box, a: Area = { x: 0, y: 0, .
       const cols = b.cells[0].length
       const middle = left + (cols * w) / 2
       if (b.title) out.push({ id: `${b.id}:title`, kind: 'text', x: Math.max(a.x + b.title.length * 3.2, Math.min(a.x + a.w - b.title.length * 3.2, middle)), y: top - (b.cols ? 0.8 * h : 0) - 8, tone: 'soft', text: b.title, size: 12.5 })
-      b.cols?.forEach((t, c) => out.push({ id: `${b.id}:c${c}`, kind: 'text', x: left + (c + 0.5) * w, y: top - 0.38 * h, tone: 'soft', text: t, size: Math.min(12.5, w / (Math.max(1.6, t.length) * 0.6)) }))
+      b.cols?.forEach((t, c) => out.push({ id: `${b.id}:c${b.keys?.[c] ?? c}`, kind: 'text', x: left + (c + 0.5) * w, y: top - 0.38 * h, tone: 'soft', text: t, size: Math.min(12.5, w / (Math.max(1.6, t.length) * 0.6)) }))
       b.rows?.forEach((t, r) => out.push({ id: `${b.id}:r${r}`, kind: 'text', x: left - 5 - t.length * 3.4, y: top + (r + 0.5) * h, tone: 'ink', text: t, size: Math.min(13, h * 0.68) }))
       const longest = Math.max(1, ...b.cells.flat().map(c => c.text.length))
       const size = Math.min(15, h * 0.64, (w - 3) / Math.max(1.3, longest * 0.58))
       b.cells.forEach((row, r) => row.forEach((c, k) => out.push({
-        id: `${b.id}:${r},${k}`, kind: 'box', x: left + (k + 0.5) * w, y: top + (r + 0.5) * h, w: w - 2, h: h - 2, r: 4,
+        id: `${b.id}:${r},${b.keys?.[k] ?? k}`, kind: 'box', x: left + (k + 0.5) * w, y: top + (r + 0.5) * h, w: w - 2, h: h - 2, r: 4,
         tone: c.open ? 'line' : c.tone ?? 'dim', hollow: c.open, width: 1, text: c.text, size,
       })))
       x = left + cols * w

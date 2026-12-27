@@ -1,4 +1,4 @@
-"""Shared by programs.py and trees.py."""
+"""Shared by the tests of the Python programs."""
 import importlib.util, random
 from pathlib import Path
 

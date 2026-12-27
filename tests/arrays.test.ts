@@ -3,33 +3,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { add, times } from '../src/engine/matrices.ts'
 import { pickInt, type Rnd } from '../src/engine/random.ts'
-import { pseudoOf } from '../src/engine/record.ts'
-import type { Frame, Topic } from '../src/engine/types.ts'
-import { checkSteps, seeded, some } from './check.ts'
+import type { Frame } from '../src/engine/types.ts'
+import { runs, seeded } from './check.ts'
 
-const phone = [{ w: 328, h: 300 }, { w: 328, h: 270 }]
-const laptop = [{ w: 812, h: 255 }, { w: 560, h: 230 }]
-const compared = [{ w: 606, h: 170 }, { w: 421, h: 145 }, { w: 328, h: 165 }]
 const pairs = ['maximum-subarray-divide-and-conquer', 'maximum-subarray-kadane', 'sparse-matrix-transpose-simple', 'sparse-matrix-transpose-fast', 'matrix-multiplication-standard', 'matrix-multiplication-divide-and-conquer', 'strassen-matrix-multiplication']
 
-async function each<I>(slug: string, times: number, make: (max: number, rnd: Rnd) => I, check: (input: I, last: Frame<any>, frames: Frame<any>[]) => void) {
-  const topic: Topic<I> = (await import(`../src/topics/${slug}/algo.ts`)).default
-  const rnd = seeded(slug.length * 31 + times)
-  const { max, phoneMax } = topic.input
-  const own = [topic.start, ...topic.text!.samples.map(s => topic.text!.read(s, max) as I)]
-  for (let t = 0; t < times + own.length; t++) {
-    const small = t === 0 || (t >= own.length && t % 2 === 0)
-    const input = t < own.length ? own[t] : make(small ? phoneMax : max, rnd)
-    assert.notEqual(typeof input, 'string', `${slug}: ${input}`)
-    if (t >= own.length) assert.deepEqual(topic.text!.read(topic.text!.show(input), max), input)
-    const before = JSON.stringify(input)
-    const frames = topic.run(input)
-    assert.equal(JSON.stringify(input), before, `${slug} changes its input`)
-    check(input, frames.at(-1)!, frames)
-    for (const f of frames) assert.ok(f.note.length <= 330, `${slug}: ${f.note.length} letters: ${f.note}`)
-    checkSteps(topic, t < own.length ? frames : some(frames), [...(small ? phone : []), ...(small && pairs.includes(slug) ? compared : []), ...laptop], pseudoOf(topic, input))
-  }
-}
+const each = <I>(slug: string, times: number, make: (max: number, rnd: Rnd) => I, check: (input: I, last: Frame<any>, frames: Frame<any>[]) => void) => runs(slug, times, make, check, pairs.includes(slug))
 const list = (n: number, low: number, high: number, rnd: Rnd) => Array.from({ length: n }, () => pickInt(low, high, rnd))
 const matrix = (rows: number, cols: number, high: number, rnd: Rnd) => Array.from({ length: rows }, () => list(cols, 0, high, rnd))
 /** The numbers of one board in the fullest arrangement. */

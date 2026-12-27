@@ -201,7 +201,7 @@ function TextInput({ topic, value, onChange, min, max, heading }: Props<unknown>
   const [problem, setProblem] = useState('')
   const [sample, setSample] = useState(0)
   const [shown, setShown] = useState(value)
-  const short = (i: number) => samples.every(s => s[i].length <= 3)
+  const narrow = (i: number) => (samples.every(s => s[i].length <= 3) ? 'short' : samples.every(s => /^[\d ]{1,8}$/.test(s[i])) ? 'word' : undefined)
   // A tap on the picture changes the input too.
   if (value !== shown) {
     setShown(value)
@@ -229,9 +229,9 @@ function TextInput({ topic, value, onChange, min, max, heading }: Props<unknown>
               </select>
             </label>
           ) : (
-            // A field for one small number leaves the room to the list beside it.
-            <label className={short(i) ? undefined : 'grow'} key={field}>{field}
-              <input className={short(i) ? 'short' : undefined} value={texts[i]} onChange={e => setTexts(texts.map((old, k) => (k === i ? e.target.value : old)))} autoComplete="off" autoCapitalize="off" spellCheck={false} />
+            // A field for a few small numbers leaves the room to the list beside it.
+            <label className={narrow(i) ? undefined : 'grow'} key={field}>{field}
+              <input className={narrow(i)} value={texts[i]} onChange={e => setTexts(texts.map((old, k) => (k === i ? e.target.value : old)))} autoComplete="off" autoCapitalize="off" spellCheck={false} />
             </label>
           )))}
           <button type="submit">Use {fields.filter(f => typeof f === 'string').length > 1 ? 'these' : 'this'}</button>
@@ -245,7 +245,7 @@ function TextInput({ topic, value, onChange, min, max, heading }: Props<unknown>
           use(fitting[next])
         }}>Try another example</button>
         {make && <button type="button" onClick={() => onChange(make(Math.min(size!(value), max)))}>Random</button>}
-        {make && <Size label="How many" value={size!(value)} min={min} max={max} onChange={n => onChange(make(n))} />}
+        {make && max > min && <Size label="How many" value={size!(value)} min={min} max={max} onChange={n => onChange(make(n))} />}
       </div>
     </>
   )

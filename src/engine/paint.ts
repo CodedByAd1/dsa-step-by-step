@@ -94,7 +94,10 @@ export function createPainter(canvas: HTMLCanvasElement) {
       } else if (s.kind !== 'text') {
         ctx.beginPath()
         if (s.kind === 'dot') ctx.arc(s.x, s.y, Math.max(0, s.r), 0, 7)
-        else ctx.roundRect(s.x - s.w / 2, s.y - s.h / 2, s.w, s.h, s.r)
+        else if (s.kind === 'area') {
+          s.corners!.forEach(([x, y]) => ctx.lineTo(x, y))
+          ctx.closePath()
+        } else ctx.roundRect(s.x - s.w / 2, s.y - s.h / 2, s.w, s.h, s.r)
         if (s.hollow) {
           ctx.lineWidth = s.width
           ctx.strokeStyle = fill

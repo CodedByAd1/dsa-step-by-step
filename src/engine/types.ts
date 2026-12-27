@@ -6,10 +6,12 @@ export type Tone = 'idle' | 'dim' | 'look' | 'move' | 'focus' | 'done' | 'ink' |
 /** One thing on the stage. A shape that keeps its id between steps glides to its new place. */
 export interface Shape {
   id: string
-  kind: 'box' | 'dot' | 'line' | 'text'
+  kind: 'box' | 'dot' | 'line' | 'text' | 'area'
   /** Centre of a box, dot or text. Start of a line. */
   x: number
   y: number
+  /** An area has any number of corners. It fades to its next form and does not glide. x and y are not used. */
+  corners?: [number, number][]
   /** End of a line. */
   x2?: number
   y2?: number

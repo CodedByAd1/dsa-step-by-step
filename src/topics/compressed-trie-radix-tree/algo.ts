@@ -1,10 +1,10 @@
-import type { Box, OpsInput, Shape, Tone, Topic } from '../../engine/types.ts'
+import type { Box, OpsInput, Shape, Topic } from '../../engine/types.ts'
 import { codeFor } from '../../engine/lists.ts'
+import { drawPills, type Pill } from '../../engine/pills.ts'
 import { plural } from '../../engine/record.ts'
 import { drawWord, notWhole, quote, TOP, wordInput, wordLegend, wordList, wordOps, wordStart, type WordState, wordTree } from '../../engine/words.ts'
 
 interface Node { id: number; label: string; kids: Node[]; end: boolean; up: Node | null }
-interface Pill { id: string; label: string; depth: number; parent?: string; tone: Tone; edge: boolean; end: boolean }
 
 const shared = (a: string, b: string) => {
   let n = 0
@@ -151,44 +151,7 @@ function run({ ops }: OpsInput<string>) {
 
 function draw(s: WordState<Pill>, box: Box): Shape[] {
   const top = box.h < 200 ? 4 : TOP + 4
-  const kids = new Map(s.nodes.map(n => [n.id, s.nodes.filter(k => k.parent === n.id)]))
-  // Widths are counted in letters, so that long labels get more room.
-  const own = (n: Pill) => Math.max(1, n.label.length) + 1.7
-  const wide = (n: Pill): number => Math.max(own(n), kids.get(n.id)!.reduce((sum, k) => sum + wide(k), 0))
-  const [root] = s.nodes
-  const u = Math.min(12, (box.w - 12) / wide(root))
-  const levels = Math.max(...s.nodes.map(n => n.depth))
-  const h = Math.min(28, u * 2.6, (box.h - top) / (levels + 1) / 1.5)
-  const gap = levels ? Math.min(72, (box.h - top - h - 8) / levels) : 0
-  const at = new Map<string, { x: number; y: number }>()
-  const place = (n: Pill, from: number) => {
-    const below = kids.get(n.id)!
-    let x = from + (wide(n) - below.reduce((sum, k) => sum + wide(k), 0)) / 2
-    for (const k of below) {
-      place(k, x)
-      x += wide(k)
-    }
-    const middle = below.length ? (at.get(below[0].id)!.x + at.get(below.at(-1)!.id)!.x) / 2 : from + wide(n) / 2
-    at.set(n.id, { x: Math.min(Math.max(middle, from + own(n) / 2), from + wide(n) - own(n) / 2), y: top + h / 2 + 2 + n.depth * gap })
-  }
-  place(root, 0)
-  const left = (box.w - wide(root) * u) / 2
-  for (const p of at.values()) p.x = left + p.x * u
-  return [
-    ...s.nodes.flatMap((n): Shape[] => {
-      if (n.parent === undefined) return []
-      const [a, b] = [at.get(n.parent)!, at.get(n.id)!]
-      return [{ id: `e:${n.id}`, kind: 'line', x: a.x, y: a.y, x2: b.x, y2: b.y, tone: n.edge ? 'focus' : 'line', width: n.edge ? 4 : 2 }]
-    }),
-    ...s.nodes.flatMap((n): Shape[] => {
-      const frame = { kind: 'box' as const, ...at.get(n.id)!, w: (own(n) - 0.6) * u, h, r: h / 2 }
-      return [
-        { id: `n:${n.id}`, ...frame, tone: n.tone, text: n.label, size: Math.min(17, u * 1.6, h * 0.72) },
-        ...(n.end ? [{ id: `r:${n.id}`, ...frame, tone: 'ink' as const, hollow: true, width: 3 }] : []),
-      ]
-    }),
-    ...drawWord(s, box),
-  ]
+  return [...drawPills(s.nodes, { x: 0, y: top, w: box.w, h: box.h - top }).shapes, ...drawWord(s, box)]
 }
 
 const topic: Topic<OpsInput<string>, WordState<Pill>> = {

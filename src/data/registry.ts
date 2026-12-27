@@ -2,6 +2,7 @@ import all from './topics.json' with { type: 'json' }
 import type { GraphKind } from '../engine/graphs.ts'
 import type { Hunt } from '../engine/hunt.ts'
 import type { Two } from '../engine/matrices.ts'
+import type { Letters } from '../engine/tape.ts'
 import type { Op, OpsInput } from '../engine/types.ts'
 
 export interface TopicInfo { slug: string; name: string; category: string; syllabus: string[] }
@@ -38,6 +39,11 @@ export const ready = [
   'binomial-heap', 'lazy-binomial-heap', 'fibonacci-heap', 'pairing-heap', 'd-ary-heap', 'heap-and-search-tree-compared',
   'fibonacci-recursion-memoization-and-table', '0-1-knapsack', 'longest-common-subsequence', 'matrix-chain-multiplication', 'optimal-binary-search-tree', 'travelling-salesman-held-karp',
   'multistage-graph', 'coin-change', 'edit-distance', 'longest-increasing-subsequence', 'rod-cutting',
+  'fractional-knapsack', 'activity-selection', 'job-sequencing-with-deadlines-greedy', 'optimal-merge-pattern', 'huffman-coding', 'run-length-encoding', 'lz77', 'lzw', 'burrows-wheeler-transform', 'arithmetic-coding',
+  'naive-string-matching', 'finite-automaton-matching', 'knuth-morris-pratt', 'boyer-moore', 'rabin-karp', 'z-algorithm', 'aho-corasick', 'suffix-array', 'suffix-tree', 'manachers-algorithm',
+  'n-queens', 'sum-of-subsets', 'hamiltonian-cycle', 'graph-colouring', 'permutations', 'rat-in-a-maze', 'knights-tour', 'sudoku', '0-1-knapsack-branch-and-bound', 'job-sequencing-with-deadlines-branch-and-bound', 'travelling-salesman-branch-and-bound', '15-puzzle',
+  'prefix-sums-static-range-sum', 'segment-tree-range-sum', 'segment-tree-range-minimum', 'segment-tree-range-update-with-lazy-propagation', 'dynamic-segment-tree', 'segment-tree-for-intervals-stabbing-queries', 'interval-tree', 'fenwick-tree', 'sparse-table', 'square-root-decomposition', 'point-quadtree', 'region-quadtree', 'range-tree', 'r-tree', 'tv-tree',
+  'orientation-and-turning-direction', 'do-two-segments-intersect', 'any-intersection-shamos-hoey-sweep', 'all-intersections-bentley-ottmann-sweep', 'map-overlay', 'voronoi-diagram', 'delaunay-triangulation', 'orthogonal-range-searching', 'point-location', 'point-in-polygon', 'convex-hull-graham-scan', 'convex-hull-jarvis-march', 'convex-hull-quickhull', 'closest-pair-of-points',
   'k-d-tree',
 ]
 
@@ -45,7 +51,7 @@ export const ready = [
 export const featured = ['quick-sort-lomuto-partition', 'doubly-linked-list', 'avl-tree', 'circular-queue', 'dijkstra-heap-version', 'radix-sort', 'longest-common-subsequence', 'k-d-tree', 'b-tree']
 
 /** Only topics that solve the same problem can be compared. `first` is the pair shown at the start, and `start` its input, if not that of the first one. `graph` says which graphs suit all of them. */
-export const groups: { name: string; slugs: string[]; first: [string, string]; start?: OpsInput | Hunt | Two; graph?: GraphKind }[] = [
+export const groups: { name: string; slugs: string[]; first: [string, string]; start?: OpsInput | Hunt | Two | Letters; graph?: GraphKind }[] = [
   {
     name: 'Sorting',
     // External merge sort is left out: it sorts a file that does not fit in memory, which is a different problem.
@@ -130,6 +136,49 @@ export const groups: { name: string; slugs: string[]; first: [string, string]; s
     name: 'Bipartite matching',
     slugs: ['bipartite-matching-augmenting-paths', 'bipartite-matching-hopcroft-karp'],
     first: ['bipartite-matching-augmenting-paths', 'bipartite-matching-hopcroft-karp'],
+  },
+  {
+    name: 'Range sum',
+    slugs: ['prefix-sums-static-range-sum', 'segment-tree-range-sum', 'fenwick-tree', 'square-root-decomposition'],
+    first: ['segment-tree-range-sum', 'fenwick-tree'],
+  },
+  { name: 'Range minimum', slugs: ['segment-tree-range-minimum', 'sparse-table'], first: ['segment-tree-range-minimum', 'sparse-table'] },
+  {
+    name: 'Intervals that contain a place',
+    slugs: ['interval-tree', 'segment-tree-for-intervals-stabbing-queries'],
+    first: ['interval-tree', 'segment-tree-for-intervals-stabbing-queries'],
+  },
+  {
+    name: 'Points in a window',
+    slugs: ['orthogonal-range-searching', 'point-quadtree', 'range-tree', 'r-tree'],
+    first: ['orthogonal-range-searching', 'range-tree'],
+  },
+  {
+    name: 'Convex hull',
+    slugs: ['convex-hull-graham-scan', 'convex-hull-jarvis-march', 'convex-hull-quickhull'],
+    first: ['convex-hull-graham-scan', 'convex-hull-jarvis-march'],
+  },
+  { name: '0/1 knapsack', slugs: ['0-1-knapsack', '0-1-knapsack-branch-and-bound'], first: ['0-1-knapsack', '0-1-knapsack-branch-and-bound'] },
+  {
+    name: 'Travelling salesman',
+    slugs: ['travelling-salesman-held-karp', 'travelling-salesman-branch-and-bound'],
+    first: ['travelling-salesman-held-karp', 'travelling-salesman-branch-and-bound'],
+  },
+  {
+    name: 'Job sequencing with deadlines',
+    slugs: ['job-sequencing-with-deadlines-greedy', 'job-sequencing-with-deadlines-branch-and-bound'],
+    first: ['job-sequencing-with-deadlines-greedy', 'job-sequencing-with-deadlines-branch-and-bound'],
+  },
+  {
+    name: 'Finding a word in a text',
+    slugs: ['naive-string-matching', 'finite-automaton-matching', 'knuth-morris-pratt', 'boyer-moore', 'rabin-karp', 'z-algorithm'],
+    first: ['naive-string-matching', 'knuth-morris-pratt'],
+  },
+  {
+    name: 'Making a text shorter',
+    slugs: ['run-length-encoding', 'huffman-coding', 'lz77', 'lzw'],
+    first: ['lz77', 'lzw'],
+    start: { text: 'BANANABANANA' },
   },
 ]
 

@@ -17,6 +17,7 @@ export function Picture({ shapes, box }: { shapes: Shape[]; box: Box }) {
             {s.kind === 'line' && <line x1={f(s.x)} y1={f(s.y)} x2={f(s.x2!)} y2={f(s.y2!)} {...paint} />}
             {head && <polygon points={[head.tip, head.left, head.right].map(p => p.map(f).join()).join(' ')} fill={`var(--${s.tone})`} />}
             {s.kind === 'dot' && <circle cx={f(s.x)} cy={f(s.y)} r={f(s.r!)} {...paint} />}
+            {s.kind === 'area' && <polygon points={s.corners!.map(p => p.map(f).join()).join(' ')} {...paint} />}
             {s.kind === 'box' && <rect x={f(s.x - s.w! / 2)} y={f(s.y - s.h! / 2)} width={f(s.w!)} height={f(s.h!)} rx={s.r} {...paint} />}
             {text}
           </g>

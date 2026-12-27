@@ -100,7 +100,7 @@ export function drawRows(rows: Row[], a: Area): Shape[] {
   rows.forEach((r, k) => {
     const { chip, per, high } = sizes[k]
     const pitch = 27 * squeeze
-    out.push({ id: `rt:${k}`, kind: 'text', x: a.x + GAP + r.name.length * 3.1, y: y + 9, tone: 'soft', text: r.name, size: 12.5 })
+    out.push({ id: `rt:${k}`, kind: 'text', x: a.x + GAP + r.name.length * 2.9, y: y + 9, tone: 'soft', text: r.name, size: 12.5 })
     r.items.forEach((item, i) => out.push({
       id: `v:${item.id}`, kind: 'box', x: a.x + GAP + ((i % per) + 0.5) * chip, y: y + TITLE + (Math.floor(i / per) + 0.5) * pitch,
       w: chip - 3, h: pitch - 3, r: 5, tone: item.tone ?? 'idle', text: item.text, size: Math.min(14, pitch * 0.55),

@@ -2,8 +2,7 @@ import type { Tone, Topic } from '../../engine/types.ts'
 import { names } from '../../engine/network.ts'
 import { recorder } from '../../engine/record.ts'
 import { drawSheet, letter, type Sheet } from '../../engine/table.ts'
-
-export interface Bag { items: [weight: number, value: number][]; size: number }
+import { type Bag, bagText } from '../../engine/bag.ts'
 
 function run({ items, size }: Bag) {
   const n = items.length
@@ -74,22 +73,7 @@ const topic: Topic<Bag, Sheet> = {
   slug: '0-1-knapsack',
   title: '0/1 knapsack',
   input: { kind: 'text', min: 1, max: 14, phoneMax: 8 },
-  text: {
-    fields: ['Items: weight value / next item', 'Bag size in kg'],
-    samples: [['1 1 / 3 4 / 4 5 / 5 7', '7'], ['4 40 / 3 30 / 3 30 / 2 15', '6'], ['1 6 / 2 10 / 3 12', '5'], ['5 50 / 4 40 / 6 60 / 3 20 / 2 11', '10'], ['7 42 / 3 12 / 4 40 / 5 25', '10'], ['2 3 / 3 4 / 4 5 / 5 8 / 9 10 / 1 1', '14']],
-    read([text, wanted], max) {
-      const most = max > 8 ? 6 : 5
-      const items = text.split('/').map(p => p.trim().split(/[\s,]+/).filter(Boolean))
-      if (items.length > most) return `Enter up to ${most} items, with a / between them. You have ${items.length}.`
-      const wrong = items.findIndex(p => p.length !== 2)
-      if (wrong >= 0) return `Item ${letter(wrong)} needs two numbers, its weight and its value, such as 3 20.`
-      const bad = items.flat().find(v => !/^\d{1,2}$/.test(v) || Number(v) < 1)
-      if (bad !== undefined) return `“${bad.slice(0, 12)}” will not work. Use whole numbers from 1 to 99.`
-      const size = /^\s*\d{1,2}\s*$/.test(wanted) ? Number(wanted) : 0
-      return size >= 1 && size <= max ? { items: items.map(([a, b]) => [Number(a), Number(b)]), size } : `Choose a bag from 1 to ${max} kg.`
-    },
-    show: ({ items, size }) => [items.map(p => p.join(' ')).join(' / '), String(size)],
-  },
+  text: bagText(max => (max > 8 ? 6 : 5), max => max),
   start: { items: [[2, 12], [1, 10], [3, 20], [2, 15]], size: 5 },
   legend: [['look', 'Cell being worked out'], ['focus', 'Cells it is made from'], ['done', 'Item taken here']],
   pseudo: [
