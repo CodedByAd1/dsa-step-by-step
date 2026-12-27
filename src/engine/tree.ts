@@ -70,19 +70,26 @@ export function drawTree(nodes: TreeDot[], area: Area, { largest = 20, part = 0.
   return out
 }
 
-/** A list seen as a tree: the children of position i are at 2i + 1 and 2i + 2. Only the first `size` positions have links. */
-export function heapNodes(bars: Bar[], size: number): TreeDot[] {
+/** A list seen as a tree: the children of position i start at d * i + 1. Only the first `size` positions have links. */
+export function heapNodes(bars: Bar[], size: number, d = 2): TreeDot[] {
+  const n = Math.max(-1, ...bars.map(b => b.slot)) + 1
   const order: number[] = []
+  const depth: number[] = []
   let next = 0
-  const walk = (i: number) => {
-    if (i >= bars.length) return
-    walk(2 * i + 1)
-    order[i] = next++
-    walk(2 * i + 2)
+  const walk = (i: number, level: number) => {
+    if (i >= n) return
+    depth[i] = level
+    const first = d * i + 1
+    for (let c = 0; c < d; c++) {
+      if (d === 2 && c === 1) order[i] = next++
+      walk(first + c, level + 1)
+    }
+    // With more children a parent stands above the middle of them, so only leaves need a column.
+    if (d > 2) order[i] = first < n ? (order[first] + order[Math.min(first + d, n) - 1]) / 2 : next++
   }
-  walk(0)
+  walk(0, 0)
   return bars.map(b => ({
-    id: String(b.slot), key: `n:${b.id}`, text: String(b.v), order: order[b.slot], depth: Math.floor(Math.log2(b.slot + 1)),
-    parent: b.slot && b.slot < size ? String(Math.floor((b.slot - 1) / 2)) : undefined, tone: b.tone,
+    id: String(b.slot), key: `n:${b.id}`, text: String(b.v), order: order[b.slot], depth: depth[b.slot],
+    parent: b.slot && b.slot < size ? String(Math.floor((b.slot - 1) / d)) : undefined, tone: b.tone,
   }))
 }

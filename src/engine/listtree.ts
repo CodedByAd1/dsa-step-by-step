@@ -3,9 +3,8 @@ import type { Box, Shape } from './types.ts'
 import { clamp } from './record.ts'
 import { drawTree, type TreeDot } from './tree.ts'
 
-/** The list as a row of cells, with a tree under it. */
-export function drawListAndTree(bars: Bar[], nodes: TreeDot[], box: Box): Shape[] {
-  const n = bars.length
+/** The list as a row of `n` cells, with a tree under it. */
+export function drawListAndTree(bars: Bar[], nodes: TreeDot[], box: Box, n = bars.length): Shape[] {
   const pitch = Math.min(46, (box.w - 16) / n)
   const h = clamp(pitch * 0.7, 16, 28)
   const y = 6 + h / 2

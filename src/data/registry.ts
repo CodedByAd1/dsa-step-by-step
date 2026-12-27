@@ -29,6 +29,8 @@ export const ready = [
   'finding-minimum-and-maximum-divide-and-conquer', 'kth-smallest-quickselect', 'kth-smallest-randomized-select', 'kth-smallest-median-of-medians', 'kth-smallest-using-a-heap', 'approximate-selection-by-sampling',
   'dictionary-and-hash-functions-division-multiplication-mid-square-folding', 'separate-chaining', 'linear-probing', 'quadratic-probing', 'double-hashing', 'rehashing',
   'universal-hashing', 'perfect-hashing', 'cuckoo-hashing', 'extendible-hashing', 'bloom-filter',
+  'min-heap', 'max-heap', 'building-a-heap-in-linear-time', 'min-max-heap', 'deap', 'leftist-heap', 'skew-heap',
+  'binomial-heap', 'lazy-binomial-heap', 'fibonacci-heap', 'pairing-heap', 'd-ary-heap', 'heap-and-search-tree-compared',
   'longest-common-subsequence', 'k-d-tree',
 ]
 
@@ -55,6 +57,14 @@ export const groups: { name: string; slugs: string[]; first: [string, string]; s
     slugs: ['kth-smallest-quickselect', 'kth-smallest-randomized-select', 'kth-smallest-median-of-medians', 'kth-smallest-using-a-heap'],
     first: ['kth-smallest-quickselect', 'kth-smallest-using-a-heap'],
   },
+  {
+    name: 'Heaps',
+    // A max heap gives out the largest key, so it does not solve the same problem.
+    slugs: ['min-heap', 'd-ary-heap', 'leftist-heap', 'skew-heap', 'binomial-heap', 'lazy-binomial-heap', 'fibonacci-heap', 'pairing-heap'],
+    first: ['min-heap', 'fibonacci-heap'],
+    start: { ops: [...[12, 25, 18, 40, 33, 51, 22, 64, 47, 8].map((k): Op => ['insert', k]), ['take']] },
+  },
+  { name: 'Heaps with two ends', slugs: ['min-max-heap', 'deap'], first: ['min-max-heap', 'deap'] },
   {
     name: 'Linked lists',
     slugs: ['singly-linked-list', 'doubly-linked-list', 'circular-linked-list', 'circular-doubly-linked-list'],

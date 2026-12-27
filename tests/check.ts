@@ -21,6 +21,7 @@ export function checkSteps(topic: Topic, frames: Frame<any>[], sizes = [{ w: 336
   for (const f of frames) {
     assert.ok(pseudo[f.line]?.trim(), `${topic.slug}: line ${f.line} is empty`)
     assert.ok(f.note && !broken.test(f.note), `${topic.slug}: bad sentence "${f.note}"`)
+    for (const [name, n] of Object.entries(f.counts)) assert.ok(Number.isFinite(n), `${topic.slug}: ${name} is ${n}`)
     for (const box of sizes) {
       const shapes = topic.draw(f.state, box)
       assert.equal(new Set(shapes.map(s => s.id)).size, shapes.length, `${topic.slug}: two shapes share an id`)

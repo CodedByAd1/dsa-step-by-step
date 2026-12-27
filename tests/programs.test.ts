@@ -86,6 +86,18 @@ const prints: Record<string, { py: string; cpp: string; optimized?: string }> = 
   'extendible-hashing': { py: '[[12, 48], [5], [30, 26], [5]] True False', cpp: '| 12 48 | 5 | 30 26 | 5 | found missing' },
   'bloom-filter': { py: 'True False True', cpp: 'probably no probably' },
   'bloom-filter optimized': { py: 'True True', cpp: '1000 few wrong' },
+  'min-heap': { py: '[8, 12, 18, 25, 33]', cpp: '8 12 18 25 33' },
+  'max-heap': { py: '[95, 71, 65, 52, 40]', cpp: '95 71 65 52 40' },
+  'd-ary-heap': { py: '[7, 11, 15, 22, 26, 30, 41]', cpp: '7 11 15 22 26 30 41' },
+  'building-a-heap-in-linear-time': { py: '[42, 34, 38, 25, 12, 8, 17]', cpp: '42 34 38 25 12 8 17' },
+  'min-max-heap': { py: '8 71 19 65', cpp: '8 71 19 65' },
+  'deap': { py: '5 45 8 40', cpp: '5 45 8 40' },
+  ...Object.fromEntries(['leftist-heap', 'skew-heap'].map(s => [s, { py: '[3, 5, 9, 14, 21]', cpp: '3 5 9 14 21' }])),
+  'binomial-heap': { py: '[3, 6, 10, 19, 24]', cpp: '3 6 10 19 24' },
+  'lazy-binomial-heap': { py: '[6, 10, 19, 24, 37]', cpp: '6 10 19 24 37' },
+  'fibonacci-heap': { py: '3 [5, 10, 12, 17, 24]', cpp: '3 5 10 12 17 24' },
+  'pairing-heap': { py: '[2, 4, 11, 19, 25]', cpp: '2 4 11 19 25' },
+  'heap-and-search-tree-compared': { py: '(True, 9) (True, 4) 11 11', cpp: 'heap looked at 9, tree at 4. Smallest: 11 11' },
   'lowest-common-ancestor': { py: 'B A', cpp: 'B A' },
 }
 const sorted = { py: '[8, 17, 25, 42, 68, 91]', cpp: '8 17 25 42 68 91' }
@@ -106,6 +118,8 @@ test('programs', { concurrency: Math.max(4, availableParallelism() - 4) }, async
     t.test('c++ graphs are correct', async () => assert.match(await build('tests/graphs.cpp', '.cache/bin/graphs-all.exe'), /graphs ok/)),
     t.test('python searches and hash tables are correct', async () => assert.match((await sh('python', ['tests/hashes.py'], opts)).stdout, /hashes ok/)),
     t.test('c++ searches and hash tables are correct', async () => assert.match(await build('tests/hashes.cpp', '.cache/bin/hashes-all.exe'), /hashes ok/)),
+    t.test('python heaps are correct', async () => assert.match((await sh('python', ['tests/heaps.py'], opts)).stdout, /heaps ok/)),
+    t.test('c++ heaps are correct', async () => assert.match(await build('tests/heaps.cpp', '.cache/bin/heaps-all.exe'), /heaps ok/)),
   ]
   for (const slug of ready) for (const version of ['readable', 'optimized'] as const) {
     const base = `src/topics/${slug}/${version}`
