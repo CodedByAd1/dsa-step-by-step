@@ -1,5 +1,6 @@
 import all from './topics.json' with { type: 'json' }
 import type { GraphKind } from '../engine/graphs.ts'
+import type { Hunt } from '../engine/hunt.ts'
 import type { Op, OpsInput } from '../engine/types.ts'
 
 export interface TopicInfo { slug: string; name: string; category: string; syllabus: string[] }
@@ -24,6 +25,10 @@ export const ready = [
   'johnsons-algorithm', 'a-star-search', 'prims-algorithm', 'kruskals-algorithm', 'boruvkas-algorithm',
   'maximum-flow-ford-fulkerson', 'maximum-flow-edmonds-karp', 'maximum-flow-dinic', 'bipartite-matching-augmenting-paths', 'bipartite-matching-hopcroft-karp',
   'assignment-problem-hungarian-method',
+  'sequential-search', 'binary-search', 'jump-search', 'interpolation-search', 'exponential-search',
+  'finding-minimum-and-maximum-divide-and-conquer', 'kth-smallest-quickselect', 'kth-smallest-randomized-select', 'kth-smallest-median-of-medians', 'kth-smallest-using-a-heap', 'approximate-selection-by-sampling',
+  'dictionary-and-hash-functions-division-multiplication-mid-square-folding', 'separate-chaining', 'linear-probing', 'quadratic-probing', 'double-hashing', 'rehashing',
+  'universal-hashing', 'perfect-hashing', 'cuckoo-hashing', 'extendible-hashing', 'bloom-filter',
   'longest-common-subsequence', 'k-d-tree',
 ]
 
@@ -31,12 +36,24 @@ export const ready = [
 export const featured = ['quick-sort-lomuto-partition', 'doubly-linked-list', 'avl-tree', 'circular-queue', 'dijkstra-heap-version', 'radix-sort', 'longest-common-subsequence', 'k-d-tree', 'b-tree']
 
 /** Only topics that solve the same problem can be compared. `first` is the pair shown at the start, and `start` its input, if not that of the first one. `graph` says which graphs suit all of them. */
-export const groups: { name: string; slugs: string[]; first: [string, string]; start?: OpsInput; graph?: GraphKind }[] = [
+export const groups: { name: string; slugs: string[]; first: [string, string]; start?: OpsInput | Hunt; graph?: GraphKind }[] = [
   {
     name: 'Sorting',
     // External merge sort is left out: it sorts a file that does not fit in memory, which is a different problem.
     slugs: topics.filter(t => t.category === 'Sorting' && ready.includes(t.slug) && t.slug !== 'external-merge-sort').map(t => t.slug),
     first: ['quick-sort-lomuto-partition', 'merge-sort'],
+  },
+  {
+    name: 'Searching a sorted list',
+    slugs: ['sequential-search', 'binary-search', 'jump-search', 'interpolation-search', 'exponential-search'],
+    first: ['sequential-search', 'binary-search'],
+    start: { list: [4, 9, 13, 18, 22, 27, 31, 36, 42, 49, 53, 58, 64, 71, 77, 85], goal: 64 },
+  },
+  {
+    name: 'Kth smallest number',
+    // Sampling is left out, because its answer is only close.
+    slugs: ['kth-smallest-quickselect', 'kth-smallest-randomized-select', 'kth-smallest-median-of-medians', 'kth-smallest-using-a-heap'],
+    first: ['kth-smallest-quickselect', 'kth-smallest-using-a-heap'],
   },
   {
     name: 'Linked lists',
@@ -57,6 +74,12 @@ export const groups: { name: string; slugs: string[]; first: [string, string]; s
     start: { ops: [...[10, 20, 30, 40, 50, 60, 70].map((k): Op => ['insert', k]), ['search', 70]] },
   },
   { name: 'Tries', slugs: ['trie', 'compressed-trie-radix-tree', 'ternary-search-tree'], first: ['trie', 'compressed-trie-radix-tree'] },
+  {
+    name: 'Hash tables',
+    slugs: ['separate-chaining', 'linear-probing', 'quadratic-probing', 'double-hashing', 'cuckoo-hashing'],
+    first: ['linear-probing', 'double-hashing'],
+  },
+  { name: 'Hash tables that grow', slugs: ['rehashing', 'extendible-hashing'], first: ['rehashing', 'extendible-hashing'] },
   { name: 'Graph searches', slugs: ['breadth-first-search', 'depth-first-search'], first: ['breadth-first-search', 'depth-first-search'] },
   { name: 'Topological sort', slugs: ['topological-sort-dfs', 'topological-sort-kahn'], first: ['topological-sort-kahn', 'topological-sort-dfs'] },
   {

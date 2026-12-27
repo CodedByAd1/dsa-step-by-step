@@ -73,6 +73,19 @@ const prints: Record<string, { py: string; cpp: string; optimized?: string }> = 
   'b-plus-tree': { py: '[50, 60, 70, 80] True False', cpp: '50 60 70 80 found missing' },
   ...Object.fromEntries(['trie', 'compressed-trie-radix-tree', 'ternary-search-tree'].map(s => [s, { py: "['car', 'card'] True False", cpp: 'car card found missing' }])),
   'disjoint-sets-union-find': { py: 'True False False', cpp: 'true false false' },
+  'sequential-search': { py: '3 -1', cpp: '3 -1' },
+  'binary-search': { py: '2 -1', cpp: '2 -1' },
+  ...Object.fromEntries(['jump-search', 'interpolation-search', 'exponential-search'].map(s => [s, { py: '4 -1', cpp: '4 -1' }])),
+  'finding-minimum-and-maximum-divide-and-conquer': { py: '8 91', cpp: '8 91' },
+  ...Object.fromEntries(['quickselect', 'randomized-select', 'median-of-medians', 'using-a-heap'].map(s => [`kth-smallest-${s}`, { py: '25', cpp: '25' }])),
+  'approximate-selection-by-sampling': { py: 'True', cpp: 'close' },
+  'dictionary-and-hash-functions-division-multiplication-mid-square-folding': { py: '38 10 64 4 Asha None', cpp: '38 10 64 4 Asha none' },
+  ...Object.fromEntries(['separate-chaining', 'linear-probing', 'quadratic-probing', 'double-hashing', 'cuckoo-hashing', 'perfect-hashing'].map(s => [s, { py: 'True False', cpp: 'found missing' }])),
+  'rehashing': { py: '5 5 5 11 True False', cpp: '5 5 5 11 found missing' },
+  'universal-hashing': { py: '28 True', cpp: '28 few' },
+  'extendible-hashing': { py: '[[12, 48], [5], [30, 26], [5]] True False', cpp: '| 12 48 | 5 | 30 26 | 5 | found missing' },
+  'bloom-filter': { py: 'True False True', cpp: 'probably no probably' },
+  'bloom-filter optimized': { py: 'True True', cpp: '1000 few wrong' },
   'lowest-common-ancestor': { py: 'B A', cpp: 'B A' },
 }
 const sorted = { py: '[8, 17, 25, 42, 68, 91]', cpp: '8 17 25 42 68 91' }
@@ -91,6 +104,8 @@ test('programs', { concurrency: Math.max(4, availableParallelism() - 4) }, async
     t.test('c++ trees are correct', async () => assert.match(await build('tests/trees.cpp', '.cache/bin/trees-all.exe'), /trees ok/)),
     t.test('python graphs are correct', async () => assert.match((await sh('python', ['tests/graphs.py'], opts)).stdout, /graphs ok/)),
     t.test('c++ graphs are correct', async () => assert.match(await build('tests/graphs.cpp', '.cache/bin/graphs-all.exe'), /graphs ok/)),
+    t.test('python searches and hash tables are correct', async () => assert.match((await sh('python', ['tests/hashes.py'], opts)).stdout, /hashes ok/)),
+    t.test('c++ searches and hash tables are correct', async () => assert.match(await build('tests/hashes.cpp', '.cache/bin/hashes-all.exe'), /hashes ok/)),
   ]
   for (const slug of ready) for (const version of ['readable', 'optimized'] as const) {
     const base = `src/topics/${slug}/${version}`

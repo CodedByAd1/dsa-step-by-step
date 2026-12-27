@@ -2,7 +2,7 @@ import type { Box, Topic } from '../../engine/types.ts'
 import type { BarsState } from '../../engine/bars.ts'
 import { drawListAndTree } from '../../engine/listtree.ts'
 import { between, siftDown, sorter, START } from '../../engine/sorter.ts'
-import type { TreeDot } from '../../engine/tree.ts'
+import { heapNodes } from '../../engine/tree.ts'
 
 interface HeapState extends BarsState { size: number }
 
@@ -31,33 +31,7 @@ function run(values: number[]) {
   return k.finish()
 }
 
-/** Place of each position when the tree is read from left to right. */
-function orders(n: number) {
-  const order: number[] = []
-  let next = 0
-  const walk = (i: number) => {
-    if (i >= n) return
-    walk(2 * i + 1)
-    order[i] = next++
-    walk(2 * i + 2)
-  }
-  walk(0)
-  return order
-}
-
-function draw(s: HeapState, box: Box) {
-  const order = orders(s.bars.length)
-  const nodes = s.bars.map((b): TreeDot => ({
-    id: String(b.slot),
-    key: `n:${b.id}`,
-    text: String(b.v),
-    order: order[b.slot],
-    depth: Math.floor(Math.log2(b.slot + 1)),
-    parent: b.slot && b.slot < s.size ? String(Math.floor((b.slot - 1) / 2)) : undefined,
-    tone: b.tone,
-  }))
-  return drawListAndTree(s.bars, nodes, box)
-}
+const draw = (s: HeapState, box: Box) => drawListAndTree(s.bars, heapNodes(s.bars, s.size), box)
 
 const topic: Topic<number[], HeapState> = {
   slug: 'heap-sort',

@@ -1,13 +1,7 @@
 import type { Topic } from '../../engine/types.ts'
 import { type BarsState, drawBars } from '../../engine/bars.ts'
-import { pickInt } from '../../engine/random.ts'
+import { fixed, pickInt } from '../../engine/random.ts'
 import { between, lomuto, sorter, START } from '../../engine/sorter.ts'
-
-/** The page is built before anyone opens it, so its first run has to choose the same pivots every time. */
-function fixed() {
-  let seed = 11
-  return () => (seed = (seed * 48271) % 2147483647) / 2147483647
-}
 
 function run(values: number[]) {
   const rnd = values === START ? fixed() : Math.random

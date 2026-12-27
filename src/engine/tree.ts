@@ -1,3 +1,4 @@
+import type { Bar } from './bars.ts'
 import type { Area, Shape, Tone } from './types.ts'
 import { clamp } from './record.ts'
 
@@ -67,4 +68,21 @@ export function drawTree(nodes: TreeDot[], area: Area, { largest = 20, part = 0.
     if (n.tag && pitch > 14) out.push({ id: `t:${n.id}`, kind: 'text', x: c.x, y: c.y + r + 9, tone: 'soft', text: n.tag, size: 13 })
   }
   return out
+}
+
+/** A list seen as a tree: the children of position i are at 2i + 1 and 2i + 2. Only the first `size` positions have links. */
+export function heapNodes(bars: Bar[], size: number): TreeDot[] {
+  const order: number[] = []
+  let next = 0
+  const walk = (i: number) => {
+    if (i >= bars.length) return
+    walk(2 * i + 1)
+    order[i] = next++
+    walk(2 * i + 2)
+  }
+  walk(0)
+  return bars.map(b => ({
+    id: String(b.slot), key: `n:${b.id}`, text: String(b.v), order: order[b.slot], depth: Math.floor(Math.log2(b.slot + 1)),
+    parent: b.slot && b.slot < size ? String(Math.floor((b.slot - 1) / 2)) : undefined, tone: b.tone,
+  }))
 }

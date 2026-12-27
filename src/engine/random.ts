@@ -11,6 +11,11 @@ export function shuffle<T>(items: T[], rnd: Rnd = Math.random) {
   return items
 }
 
+/** The pages are built before anyone opens them, so a random first run has to make the same choices every time. */
+export function fixed(seed = 11): Rnd {
+  return () => (seed = (seed * 48271) % 2147483647) / 2147483647
+}
+
 export type Order = 'random' | 'nearly' | 'reversed' | 'repeats'
 
 export function numbers(n: number, order: Order, rnd: Rnd = Math.random) {

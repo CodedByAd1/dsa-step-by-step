@@ -10,18 +10,22 @@ export interface BarsState {
   lanes: 1 | 2 | 3
   marks: { text: string; slot: number }[]
   spans: { id: string; text: string; from: number; to: number; lane: Lane }[]
+  /** The value that reaches the top, if it is larger than every bar. */
+  peak?: number
+}
+
+/** Where a picture of bars puts things. */
+export function plan(n: number, box: Box, lanes: number, foot: number, gap: number) {
+  const pitch = Math.min(64, (box.w - 24) / n)
+  const left = (box.w - pitch * n) / 2
+  const lane = (box.h - gap * (lanes - 1)) / lanes
+  return { pitch, x: (slot: number) => left + (slot + 0.5) * pitch, base: (l: number) => (l + 1) * lane + l * gap - foot, tall: lane - foot - 26 }
 }
 
 /** `foot` is the room for labels under each lane, `gap` the room between two lanes. */
 export function drawBars(s: BarsState, box: Box, foot = s.lanes === 1 ? 48 : 28, gap = 0): Shape[] {
-  const n = s.bars.length
-  const pitch = Math.min(64, (box.w - 24) / n)
-  const left = (box.w - pitch * n) / 2
-  const x = (slot: number) => left + (slot + 0.5) * pitch
-  const lane = (box.h - gap * (s.lanes - 1)) / s.lanes
-  const base = (l: number) => (l + 1) * lane + l * gap - foot
-  const tall = lane - foot - 26
-  const top = Math.max(1, ...s.bars.map(b => b.v))
+  const { pitch, x, base, tall } = plan(s.bars.length, box, s.lanes, foot, gap)
+  const top = Math.max(1, s.peak ?? 0, ...s.bars.map(b => b.v))
   const size = clamp(pitch * 0.5, 9, 16)
   const out: Shape[] = []
 

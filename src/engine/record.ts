@@ -44,6 +44,9 @@ export const inside = (text: string, x: number, a: { x: number; w: number }) => 
 
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
+/** 1st, 2nd and so on. */
+export const nth = (k: number) => `${k}${k % 100 > 10 && k % 100 < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][k % 10] ?? 'th')}`
+
 /** Leaves out what there is no room for: the last numbers, or each new key once the structure is full. */
 export function shorten({ ops }: Topic, chosen: any, max: number) {
   if (!ops?.full) return chosen.length > max ? chosen.slice(0, max) : chosen

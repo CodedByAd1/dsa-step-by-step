@@ -195,11 +195,19 @@ function EdgesInput({ topic, value, onChange, min, max, heading }: Props<GraphIn
   )
 }
 
-function TextInput({ topic, value, onChange, max, heading }: Props<unknown>) {
-  const { fields, samples, read, show } = topic.text!
+function TextInput({ topic, value, onChange, min, max, heading }: Props<unknown>) {
+  const { fields, samples, read, show, make, size } = topic.text!
   const [texts, setTexts] = useState(() => show(value))
   const [problem, setProblem] = useState('')
   const [sample, setSample] = useState(0)
+  const [shown, setShown] = useState(value)
+  const short = (i: number) => samples.every(s => s[i].length <= 3)
+  // A tap on the picture changes the input too.
+  if (value !== shown) {
+    setShown(value)
+    setTexts(show(value))
+    setProblem('')
+  }
   const use = (typed: string[]) => {
     const next = read(typed, max)
     setProblem(typeof next === 'string' ? next : '')
@@ -221,8 +229,9 @@ function TextInput({ topic, value, onChange, max, heading }: Props<unknown>) {
               </select>
             </label>
           ) : (
-            <label className="grow" key={field}>{field}
-              <input value={texts[i]} onChange={e => setTexts(texts.map((old, k) => (k === i ? e.target.value : old)))} autoComplete="off" autoCapitalize="off" spellCheck={false} />
+            // A field for one small number leaves the room to the list beside it.
+            <label className={short(i) ? undefined : 'grow'} key={field}>{field}
+              <input className={short(i) ? 'short' : undefined} value={texts[i]} onChange={e => setTexts(texts.map((old, k) => (k === i ? e.target.value : old)))} autoComplete="off" autoCapitalize="off" spellCheck={false} />
             </label>
           )))}
           <button type="submit">Use {fields.filter(f => typeof f === 'string').length > 1 ? 'these' : 'this'}</button>
@@ -235,6 +244,8 @@ function TextInput({ topic, value, onChange, max, heading }: Props<unknown>) {
           setSample(next)
           use(fitting[next])
         }}>Try another example</button>
+        {make && <button type="button" onClick={() => onChange(make(Math.min(size!(value), max)))}>Random</button>}
+        {make && <Size label="How many" value={size!(value)} min={min} max={max} onChange={n => onChange(make(n))} />}
       </div>
     </>
   )

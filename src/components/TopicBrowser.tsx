@@ -12,7 +12,7 @@ export function TopicBrowser() {
 
   const sections = useMemo(() => {
     const want = squash(query)
-    const found = topics.filter(t => squash(t.name + t.category).includes(want))
+    const found = topics.filter(t => squash(t.name + t.slug + t.category).includes(want))
     const map = new Map<string, TopicInfo[]>()
     const add = (heading: string, t: TopicInfo) => map.set(heading, [...(map.get(heading) ?? []), t])
     const chosen = courses.find(c => c.code === course)

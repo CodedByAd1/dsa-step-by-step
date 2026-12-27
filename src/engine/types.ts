@@ -77,7 +77,7 @@ export interface Topic<I = any, S = any> {
     full?(ops: Op<any>[], key: any, max: number): boolean
   }
   /** What the text panel asks for. A field with a list of choices is a menu. `read` returns the input, or a sentence saying how to fix the text. */
-  text?: { fields: (string | [name: string, choices: string[]])[]; samples: string[][]; read(texts: string[], max: number): I | string; show(input: I): string[] }
+  text?: { /** Asks for more than the topics it is compared with, such as a sorted list. */ strict?: boolean; fields: (string | [name: string, choices: string[]])[]; samples: string[][]; read(texts: string[], max: number): I | string; show(input: I): string[]; /** Makes a random input of this size, for inputs that hold a list. */ make?(size: number): I; size?(input: I): number }
   /** What the graph panel offers. */
   graph?: GraphKind
   start: I
