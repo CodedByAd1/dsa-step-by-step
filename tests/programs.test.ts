@@ -194,6 +194,37 @@ const prints: Record<string, { py: string; cpp: string; optimized?: string }> = 
   'convex-hull-quickhull': { py: '[(12, 14), (30, 50), (76, 54), (90, 34), (70, 8)]', cpp: '12,14 30,50 76,54 90,34 70,8' },
   'closest-pair-of-points': { py: '(57, 32) (43, 36) 14.6', cpp: '57,32 43,36 14.6' },
   'closest-pair-of-points optimized': { py: '(57, 32) (43, 36) 14.6', cpp: '57,32 43,36 14.6' },
+  'las-vegas-and-monte-carlo-compared': { py: '2.7 0.6', cpp: '2.7 0.6' },
+  'estimating-pi': { py: '3.1', cpp: '3.1' },
+  'miller-rabin-primality-test': { py: 'False True True', cpp: 'false true true' },
+  'kargers-minimum-cut': { py: "[('C', 'D')]", cpp: '2-3' },
+  'freivalds-matrix-check': { py: 'True False', cpp: 'true false' },
+  'fisher-yates-shuffle': { py: '[4, 7, 2, 6, 8, 1, 5, 3]', cpp: '2 3 8 1 6 5 7 4' },
+  'reservoir-sampling': { py: '[38, 56, 3, 98, 78]', cpp: '94 60 7' },
+  'reservoir-sampling optimized': { py: '[69, 29, 13, 26, 23]', cpp: '18 31 7' },
+  'p-np-np-hard-and-np-complete': { py: 'True [2, 4] None', cpp: '4 5 -1' },
+  'satisfiability-sat-and-3-sat': { py: "{'A': True, 'B': False, 'C': False} None", cpp: 'true false false any false' },
+  'satisfiability-sat-and-3-sat optimized': { py: "['-A', 'C', '-D', '-B'] None", cpp: '-1 3 -4 -2 false' },
+  'reduction-3-sat-to-clique': { py: "['A', 'B'] None", cpp: '1 2 1 0' },
+  'reduction-clique-to-vertex-cover': { py: "['A', 'B', 'C', 'D']", cpp: '0 1 2 3' },
+  'reduction-hamiltonian-cycle-to-travelling-salesman': { py: "('A', 'B', 'F', 'D', 'E', 'C') None", cpp: '0 1 5 3 4 2 0' },
+  'vertex-cover-2-approximation': { py: "['A', 'C', 'D', 'F', 'G', 'H']", cpp: '0 2 3 5 6 7' },
+  'travelling-salesman-mst-2-approximation': { py: '[0, 7, 2, 8, 4, 3, 6, 5, 1] 254.7', cpp: '0 7 2 8 4 3 6 5 1 254.7' },
+  'travelling-salesman-christofides': { py: '[0, 7, 2, 8, 4, 5, 6, 3, 1] 223.5', cpp: '0 7 2 8 4 5 6 3 1 223.5' },
+  'set-cover-greedy-approximation': { py: '[2, 3] [3, 4]', cpp: '2 3 3 4' },
+  'growth-of-functions-o-omega-and-theta': { py: '4 2 4 8 16 16 8 3 8 24 64 256 16 4 16 64 256 65536', cpp: '4 2 4 8 16 16 8 3 8 24 64 256 16 4 16 64 256 65536' },
+  'best-average-and-worst-case': { py: '(1, 500.5, 1000) (1, 8.987, 10)', cpp: '1 500.5 1000 1 8.987 10' },
+  'recurrences-substitution-and-iteration': { py: 'binary search 5 5 merge sort 80 80 quick sort, bad luck 136 136 Tower of Hanoi 65535 65535', cpp: 'binary search 5 5 merge sort 80 80 quick sort, bad luck 136 136 Tower of Hanoi 65535 65535' },
+  'recursion-tree-method': { py: '[16, 16, 16, 16, 16] [16, 24, 36, 54, 81] [256, 128, 64, 32, 16]', cpp: '16 16 16 16 16 16 24 36 54 81 256 128 64 32 16' },
+  'master-theorem': { py: 'log n n log n n^2.81 n^2', cpp: 'log n n log n n^2.81 n^2' },
+  'probability-distributions-and-expected-cost': { py: '3.0 3.0 2.0', cpp: '3 3 2' },
+  'design-strategies-compared-divide-and-conquer-greedy-dynamic-programming-backtracking': { py: '[3, 3] [4, 1, 1] [3, 3] [3, 3]', cpp: '3 3 4 1 1 3 3 3 3' },
+  'sorting-time-laboratory-measure-and-plot-running-time': { py: 'True', cpp: 'true' },
+  'amortized-analysis-stack-with-multipop': { py: '200', cpp: '200' },
+  'amortized-analysis-binary-counter': { py: '[1, 2, 1, 3, 1, 2, 1, 4] 10 1994', cpp: '10 1994' },
+  'amortized-analysis-dynamic-array': { py: '2023 251000', cpp: '2023 251000' },
+  'bin-packing-first-fit': { py: '[[3, 3, 3], [7], [7], [7]] [[4, 1, 4, 1], [8, 2]]', cpp: '3 3 3 | 7 | 7 | 7 |' },
+  'bin-packing-first-fit optimized': { py: '[[7, 3], [7, 3], [7, 3]] [[8, 2], [4, 4, 1, 1]]', cpp: '7 3 | 7 3 | 7 3 |' },
   'lowest-common-ancestor': { py: 'B A', cpp: 'B A' },
 }
 const sorted = { py: '[8, 17, 25, 42, 68, 91]', cpp: '8 17 25 42 68 91' }
@@ -206,7 +237,7 @@ async function build(source: string, out: string) {
 
 test('programs', { concurrency: Math.max(4, availableParallelism() - 4) }, async t => {
   // Each of these runs all programs of a few categories on random inputs.
-  const jobs = ['programs', 'trees', 'graphs', 'hashes', 'heaps', 'dynamic', 'arrays', 'greedy', 'strings', 'backtracking', 'ranges', 'geometry'].flatMap(name => [
+  const jobs = ['programs', 'trees', 'graphs', 'hashes', 'heaps', 'dynamic', 'arrays', 'greedy', 'strings', 'backtracking', 'ranges', 'geometry', 'randomized', 'np', 'analysis'].flatMap(name => [
     t.test(`python ${name} are correct`, async () => assert.match((await sh('python', [`tests/${name}.py`], opts)).stdout, / ok/)),
     t.test(`c++ ${name} are correct`, async () => assert.match(await build(`tests/${name}.cpp`, `.cache/bin/${name}-all.exe`), / ok/)),
   ])

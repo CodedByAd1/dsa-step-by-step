@@ -1,6 +1,8 @@
 // Shared by the tests of the animations.
 import assert from 'node:assert/strict'
-import type { Rnd } from '../src/engine/random.ts'
+import { type GraphInput, randomGraph } from '../src/engine/graphs.ts'
+import type { Net } from '../src/engine/network.ts'
+import { pickInt, type Rnd } from '../src/engine/random.ts'
 import { pseudoOf } from '../src/engine/record.ts'
 import type { Frame, Shape, Topic } from '../src/engine/types.ts'
 
@@ -73,5 +75,33 @@ export async function runs<I>(slug: string, times: number, make: (max: number, r
     check(input, frames.at(-1)!, frames)
     for (const f of frames) assert.ok(f.note.length <= 330, `${slug}: ${f.note.length} letters: ${f.note}`)
     checkSteps(topic, t < own.length ? frames : some(frames), [...(small ? phones : []), ...(small && pair ? halves : []), ...laptops], pseudoOf(topic, input))
+  }
+}
+
+export const load = async (slug: string): Promise<Topic<GraphInput, Net>> => (await import(`../src/topics/${slug}/algo.ts`)).default
+
+/** Runs the topic on random graphs like the ones its page offers, and on graphs that are cut apart or have loops where none belong. */
+export async function each(slug: string, times: number, check: (g: GraphInput, frames: Frame<Net>[]) => void) {
+  const topic = await load(slug)
+  const rnd = seeded(slug.length * 97 + times)
+  const kind = topic.graph!
+  const { min, max, phoneMax } = topic.input
+  for (let t = 0; t <= times; t++) {
+    const directed = kind.directed === 'choice' ? t % 2 === 0 : !!kind.directed
+    const g = t ? randomGraph(kind, pickInt(min, max, rnd), directed, rnd) : topic.start
+    if (t % 6 === 1) g.edges = g.edges.filter(() => rnd() < 0.7)
+    if (t % 6 === 2 && kind.shape === 'ordered') g.edges = g.edges.map(([a, b, w]) => (rnd() < 0.3 ? [b, a, w] : [a, b, w]))
+    if (!g.edges.length) continue
+    if (kind.ends && kind.shape !== 'flow' && t) {
+      g.start = g.nodes[pickInt(0, g.nodes.length - 1, rnd)].id
+      if (g.end === g.start) g.end = g.nodes.find(n => n.id !== g.start)!.id
+    }
+    const before = JSON.stringify(g)
+    const frames = topic.run(g)
+    assert.equal(JSON.stringify(g), before, `${slug} changes its input`)
+    check(g, frames)
+    // The longest sentence the box has to hold.
+    for (const f of frames) assert.ok(f.note.length <= 330, `${slug}: ${f.note.length} letters: ${f.note}`)
+    checkSteps(topic, some(frames), [...(g.nodes.length <= phoneMax ? [phones[0], ...halves] : []), ...laptops], pseudoOf(topic, g))
   }
 }

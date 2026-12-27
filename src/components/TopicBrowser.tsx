@@ -30,7 +30,7 @@ export function TopicBrowser() {
   return (
     <section className="browse wrap" id="topics">
       <h2>All topics</h2>
-      <p>{ready.length} of {topics.length} topics are ready. The others are listed so you can see what is coming.</p>
+      <p>{ready.length} topics from {courses.length} courses. Search for one, or choose your course.</p>
       <div className="filters">
         <label className="search">Search
           <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Try heap, sorting or shortest path" autoComplete="off" />

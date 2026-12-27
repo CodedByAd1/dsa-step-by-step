@@ -7,38 +7,10 @@ import { pickInt } from '../src/engine/random.ts'
 import { pseudoOf } from '../src/engine/record.ts'
 import type { Frame, Topic } from '../src/engine/types.ts'
 import { topics } from '../src/data/registry.ts'
-import { checkSteps, seeded, some } from './check.ts'
+import { checkSteps, each, load, seeded } from './check.ts'
 
-const load = async (slug: string): Promise<Topic<GraphInput, Net>> => (await import(`../src/topics/${slug}/algo.ts`)).default
 const phone = [{ w: 328, h: 300 }]
 const laptop = [{ w: 812, h: 255 }, { w: 560, h: 230 }]
-const compared = [{ w: 606, h: 170 }, { w: 421, h: 145 }, { w: 328, h: 165 }]
-
-/** Runs the topic on random graphs like the ones its page offers, and on graphs that are cut apart or have loops where none belong. */
-async function each(slug: string, times: number, check: (g: GraphInput, frames: Frame<Net>[]) => void) {
-  const topic = await load(slug)
-  const rnd = seeded(slug.length * 97 + times)
-  const kind = topic.graph!
-  const { min, max, phoneMax } = topic.input
-  for (let t = 0; t <= times; t++) {
-    const directed = kind.directed === 'choice' ? t % 2 === 0 : !!kind.directed
-    const g = t ? randomGraph(kind, pickInt(min, max, rnd), directed, rnd) : topic.start
-    if (t % 6 === 1) g.edges = g.edges.filter(() => rnd() < 0.7)
-    if (t % 6 === 2 && kind.shape === 'ordered') g.edges = g.edges.map(([a, b, w]) => (rnd() < 0.3 ? [b, a, w] : [a, b, w]))
-    if (!g.edges.length) continue
-    if (kind.ends && kind.shape !== 'flow' && t) {
-      g.start = g.nodes[pickInt(0, g.nodes.length - 1, rnd)].id
-      if (g.end === g.start) g.end = g.nodes.find(n => n.id !== g.start)!.id
-    }
-    const before = JSON.stringify(g)
-    const frames = topic.run(g)
-    assert.equal(JSON.stringify(g), before, `${slug} changes its input`)
-    check(g, frames)
-    // The longest sentence the box has to hold.
-    for (const f of frames) assert.ok(f.note.length <= 330, `${slug}: ${f.note.length} letters: ${f.note}`)
-    checkSteps(topic, some(frames), [...(g.nodes.length <= phoneMax ? [...phone, ...compared] : []), ...laptop], pseudoOf(topic, g))
-  }
-}
 
 /** Shortest distances between all nodes, by trying every edge again and again. Null with a negative cycle. */
 function distances(g: GraphInput, length = (w: number) => w) {

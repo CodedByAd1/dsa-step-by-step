@@ -3,7 +3,7 @@ import type { Item } from './cells.ts'
 import type { GraphInput } from './graphs.ts'
 import { clamp, inside, recorder } from './record.ts'
 
-export interface NetNode { id: string; x: number; y: number; tone: Tone; /** Written above it, or below it in the lower half. */ tag?: string; ring?: Tone }
+export interface NetNode { id: string; x: number; y: number; tone: Tone; /** Shown in it instead of its id. */ label?: string; /** Written above it, or below it in the lower half. */ tag?: string; ring?: Tone }
 export interface NetEdge { a: string; b: string; tone: Tone | null; text?: string; dash?: boolean }
 /** A named list below or beside the graph. The space for `room` items of `chars` letters is kept free, so that nothing moves when it grows. */
 export interface Row { name: string; items: Item[]; room: number; chars?: number }
@@ -190,7 +190,7 @@ export function drawNet(s: Net, a: Area): Shape[] {
   const dots = s.nodes.flatMap((n): Shape[] => {
     const p = place.get(n.id)!
     return [
-      { id: `n:${n.id}`, kind: 'dot', ...p, r, tone: n.tone, text: n.id, size: r * 0.85 },
+      { id: `n:${n.id}`, kind: 'dot', ...p, r, tone: n.tone, text: n.label ?? n.id, size: r * ((n.label?.length ?? 1) > 1 ? 0.78 : 0.85) },
       ...(n.ring ? [{ id: `r:${n.id}`, kind: 'dot' as const, ...p, r: r + 2, tone: n.ring, hollow: true, width: 4 }] : []),
       ...(n.tag ? [{ id: `t:${n.id}`, kind: 'text' as const, ...tagAt(n), tone: 'ink' as const, text: n.tag, size: a.h < 200 ? 13 : 15 }] : []),
     ]

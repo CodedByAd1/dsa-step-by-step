@@ -90,10 +90,10 @@ export const cellsOf = (m: (number | null)[][], tone: (r: number, c: number) => 
 export const blank = (rows: number, cols: number): (number | null)[][] => Array.from({ length: rows }, () => Array(cols).fill(null))
 
 /** Numbers with a / after each row, such as 1 2 / 3 4. */
-export function parseMatrix(text: string, most: { rows: number; cols: number }, name = 'the matrix'): number[][] | string {
+export function parseMatrix(text: string, most: { rows: number; cols: number }, name = 'the matrix', digits = 2): number[][] | string {
   const rows = text.split('/').map(r => r.trim().split(/[\s,;]+/).filter(Boolean))
-  const bad = rows.flat().find(v => !/^\d{1,2}$/.test(v))
-  if (bad !== undefined) return `“${bad.slice(0, 12)}” will not work in ${name}. Use whole numbers from 0 to 99, with a / after each row.`
+  const bad = rows.flat().find(v => !/^\d+$/.test(v) || v.length > digits)
+  if (bad !== undefined) return `“${bad.slice(0, 12)}” will not work in ${name}. Use whole numbers from 0 to ${10 ** digits - 1}, with a / after each row.`
   if (!rows[0].length) return `Write ${name} like this: 1 2 / 3 4. The / starts a new row.`
   const odd = rows.findIndex(r => r.length !== rows[0].length)
   if (odd > 0) return `Row ${odd + 1} of ${name} has ${plural(rows[odd].length, 'number')}, but the first row has ${rows[0].length}.`

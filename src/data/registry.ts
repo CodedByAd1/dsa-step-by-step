@@ -44,6 +44,7 @@ export const ready = [
   'n-queens', 'sum-of-subsets', 'hamiltonian-cycle', 'graph-colouring', 'permutations', 'rat-in-a-maze', 'knights-tour', 'sudoku', '0-1-knapsack-branch-and-bound', 'job-sequencing-with-deadlines-branch-and-bound', 'travelling-salesman-branch-and-bound', '15-puzzle',
   'prefix-sums-static-range-sum', 'segment-tree-range-sum', 'segment-tree-range-minimum', 'segment-tree-range-update-with-lazy-propagation', 'dynamic-segment-tree', 'segment-tree-for-intervals-stabbing-queries', 'interval-tree', 'fenwick-tree', 'sparse-table', 'square-root-decomposition', 'point-quadtree', 'region-quadtree', 'range-tree', 'r-tree', 'tv-tree',
   'orientation-and-turning-direction', 'do-two-segments-intersect', 'any-intersection-shamos-hoey-sweep', 'all-intersections-bentley-ottmann-sweep', 'map-overlay', 'voronoi-diagram', 'delaunay-triangulation', 'orthogonal-range-searching', 'point-location', 'point-in-polygon', 'convex-hull-graham-scan', 'convex-hull-jarvis-march', 'convex-hull-quickhull', 'closest-pair-of-points',
+  'las-vegas-and-monte-carlo-compared', 'estimating-pi', 'miller-rabin-primality-test', 'kargers-minimum-cut', 'freivalds-matrix-check', 'fisher-yates-shuffle', 'reservoir-sampling', 'p-np-np-hard-and-np-complete', 'satisfiability-sat-and-3-sat', 'reduction-3-sat-to-clique', 'reduction-clique-to-vertex-cover', 'reduction-hamiltonian-cycle-to-travelling-salesman', 'vertex-cover-2-approximation', 'travelling-salesman-mst-2-approximation', 'travelling-salesman-christofides', 'set-cover-greedy-approximation', 'growth-of-functions-o-omega-and-theta', 'best-average-and-worst-case', 'recurrences-substitution-and-iteration', 'recursion-tree-method', 'master-theorem', 'probability-distributions-and-expected-cost', 'design-strategies-compared-divide-and-conquer-greedy-dynamic-programming-backtracking', 'sorting-time-laboratory-measure-and-plot-running-time', 'amortized-analysis-stack-with-multipop', 'amortized-analysis-binary-counter', 'amortized-analysis-dynamic-array', 'bin-packing-first-fit',
   'k-d-tree',
 ]
 
@@ -163,6 +164,11 @@ export const groups: { name: string; slugs: string[]; first: [string, string]; s
     name: 'Travelling salesman',
     slugs: ['travelling-salesman-held-karp', 'travelling-salesman-branch-and-bound'],
     first: ['travelling-salesman-held-karp', 'travelling-salesman-branch-and-bound'],
+  },
+  {
+    name: 'Travelling salesman, almost shortest',
+    slugs: ['travelling-salesman-mst-2-approximation', 'travelling-salesman-christofides'],
+    first: ['travelling-salesman-mst-2-approximation', 'travelling-salesman-christofides'],
   },
   {
     name: 'Job sequencing with deadlines',

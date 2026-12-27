@@ -16,6 +16,17 @@ export function fixed(seed = 11): Rnd {
   return () => (seed = (seed * 48271) % 2147483647) / 2147483647
 }
 
+/** The same seed always gives the same random numbers. The first ones are thrown away, because small seeds begin alike. */
+export function fromSeed(seed: number): Rnd {
+  const rnd = fixed(seed * 7919 + 13)
+  rnd()
+  rnd()
+  return rnd
+}
+/** A seed from 1 to 999, or 0 if the text is no such number. */
+export const readSeed = (text: string) => (/^\s*\d{1,3}\s*$/.test(text) ? Number(text) : 0)
+export const SEED = 'Choose a seed from 1 to 999. The same seed gives the same random numbers.'
+
 export type Order = 'random' | 'nearly' | 'reversed' | 'repeats'
 
 export function numbers(n: number, order: Order, rnd: Rnd = Math.random) {
