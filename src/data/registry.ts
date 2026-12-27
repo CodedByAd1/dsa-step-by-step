@@ -31,7 +31,9 @@ export const ready = [
   'universal-hashing', 'perfect-hashing', 'cuckoo-hashing', 'extendible-hashing', 'bloom-filter',
   'min-heap', 'max-heap', 'building-a-heap-in-linear-time', 'min-max-heap', 'deap', 'leftist-heap', 'skew-heap',
   'binomial-heap', 'lazy-binomial-heap', 'fibonacci-heap', 'pairing-heap', 'd-ary-heap', 'heap-and-search-tree-compared',
-  'longest-common-subsequence', 'k-d-tree',
+  'fibonacci-recursion-memoization-and-table', '0-1-knapsack', 'longest-common-subsequence', 'matrix-chain-multiplication', 'optimal-binary-search-tree', 'travelling-salesman-held-karp',
+  'multistage-graph', 'coin-change', 'edit-distance', 'longest-increasing-subsequence', 'rod-cutting',
+  'k-d-tree',
 ]
 
 /** Shown with a picture on the home page. */

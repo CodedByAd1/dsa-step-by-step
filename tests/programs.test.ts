@@ -98,6 +98,17 @@ const prints: Record<string, { py: string; cpp: string; optimized?: string }> = 
   'fibonacci-heap': { py: '3 [5, 10, 12, 17, 24]', cpp: '3 5 10 12 17 24' },
   'pairing-heap': { py: '[2, 4, 11, 19, 25]', cpp: '2 4 11 19 25' },
   'heap-and-search-tree-compared': { py: '(True, 9) (True, 4) 11 11', cpp: 'heap looked at 9, tree at 4. Smallest: 11 11' },
+  'fibonacci-recursion-memoization-and-table': { py: '6765 6765 6765', cpp: '6765 6765 6765', optimized: '6765' },
+  '0-1-knapsack': { py: '(37, [0, 1, 3])', cpp: '37: 0 1 3', optimized: '37' },
+  'matrix-chain-multiplication': { py: "(26000, '((A(BC))D)')", cpp: '26000 ((A(BC))D)' },
+  'optimal-binary-search-tree': { py: '26 (2, (0, None, (1, None, None)), (3, None, None))', cpp: '26: 2 0 1 3', optimized: '26' },
+  'travelling-salesman-held-karp': { py: '(80, [0, 2, 3, 1, 0])', cpp: '80: 0 2 3 1 0' },
+  'multistage-graph': { py: "(13, ['S', 'B', 'E', 'T'])", cpp: '13: 0 2 5 6' },
+  'coin-change': { py: '[5, 5] None', cpp: '5 5 impossible' },
+  'edit-distance': { py: '3 replace K by S, replace E by I, add G', cpp: '3 replace K by S replace E by I add G', optimized: '3' },
+  'longest-increasing-subsequence': { py: '[10, 22, 33, 50, 60, 80]', cpp: '10 22 33 50 60 80' },
+  'longest-increasing-subsequence optimized': { py: '[10, 22, 33, 41, 60, 80]', cpp: '10 22 33 41 60 80' },
+  'rod-cutting': { py: '(22, [2, 6])', cpp: '22: 2 6' },
   'lowest-common-ancestor': { py: 'B A', cpp: 'B A' },
 }
 const sorted = { py: '[8, 17, 25, 42, 68, 91]', cpp: '8 17 25 42 68 91' }
@@ -120,6 +131,8 @@ test('programs', { concurrency: Math.max(4, availableParallelism() - 4) }, async
     t.test('c++ searches and hash tables are correct', async () => assert.match(await build('tests/hashes.cpp', '.cache/bin/hashes-all.exe'), /hashes ok/)),
     t.test('python heaps are correct', async () => assert.match((await sh('python', ['tests/heaps.py'], opts)).stdout, /heaps ok/)),
     t.test('c++ heaps are correct', async () => assert.match(await build('tests/heaps.cpp', '.cache/bin/heaps-all.exe'), /heaps ok/)),
+    t.test('python dynamic programming is correct', async () => assert.match((await sh('python', ['tests/dynamic.py'], opts)).stdout, /dynamic ok/)),
+    t.test('c++ dynamic programming is correct', async () => assert.match(await build('tests/dynamic.cpp', '.cache/bin/dynamic-all.exe'), /dynamic ok/)),
   ]
   for (const slug of ready) for (const version of ['readable', 'optimized'] as const) {
     const base = `src/topics/${slug}/${version}`

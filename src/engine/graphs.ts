@@ -24,8 +24,9 @@ export interface GraphKind {
    * What random graphs look like, and how typed ones are laid out.
    * ordered: every edge goes to the right. parts: not all joined. sides: letters above, numbers below.
    * flow: from S to T. even: can be drawn in one line. halves: often has two sides. map: lengths fit the picture.
+   * stages: columns from S to T, with edges only from one to the next. complete: every two nodes are joined.
    */
-  shape?: 'ordered' | 'parts' | 'sides' | 'flow' | 'even' | 'halves' | 'map'
+  shape?: 'ordered' | 'parts' | 'sides' | 'flow' | 'even' | 'halves' | 'map' | 'stages' | 'complete'
 }
 
 /** A graph written by hand. Places run from 0 to 100: `A 4 45, B 30 6`. Edges: `A B 7, A C 3`. */
@@ -86,6 +87,32 @@ function sides(n: number, rnd: Rnd): GraphInput {
   return { nodes: [...spread(up, 0), ...spread(down, 1)], edges, start: up[0] }
 }
 
+/** S, then columns of two or three nodes, then T. Every node lies on a way from S to T. */
+function stages(n: number, rnd: Rnd): GraphInput {
+  const ids = letters(n - 2)
+  const columns = [['S']]
+  const many = Math.max(1, Math.round(ids.length / 2.5))
+  for (let left = many; left; left--) columns.push(ids.splice(0, Math.ceil(ids.length / left)))
+  columns.push(['T'])
+  const nodes = columns.flatMap((column, c) => column.map((id, i) => ({ id, x: c / (columns.length - 1), y: column.length < 2 ? 0.5 : i / (column.length - 1) })))
+  const edges = columns.slice(1).flatMap((to, c) => {
+    const from = columns[c]
+    const all = from.flatMap((a, i) => to.map((b, k): [string, string, boolean] => [a, b, i % to.length === k || k % from.length === i || rnd() < 0.5]))
+    return all.filter(e => e[2]).map(([a, b]): GraphInput['edges'][number] => [a, b, pickInt(1, 15, rnd)])
+  })
+  return { nodes, edges, start: 'S', end: 'T', directed: true }
+}
+
+/** Towns on a rough circle, with a road between every two. */
+function complete(n: number, rnd: Rnd): GraphInput {
+  const nodes = letters(n).map((id, i) => {
+    const angle = -Math.PI * 0.75 + ((i + (rnd() - 0.5) * 0.4) / n) * 2 * Math.PI
+    return { id, x: 0.5 + Math.cos(angle) * 0.5, y: 0.5 + Math.sin(angle) * 0.5 }
+  })
+  const edges = nodes.flatMap((a, i) => nodes.slice(i + 1).map((b): GraphInput['edges'][number] => [a.id, b.id, Math.max(1, Math.round(apart(a, b) * 20 * (1 + rnd() * 0.5)))]))
+  return { nodes, edges, start: 'A' }
+}
+
 /** Takes edges away until every node has an even number of them, or all but two. Gives up if the edges fall apart. */
 function evened(edges: [string, string][], keepTwo: boolean): [string, string][] | null {
   let left = edges
@@ -108,6 +135,8 @@ function evened(edges: [string, string][], keepTwo: boolean): [string, string][]
 
 export function randomGraph(kind: GraphKind, n: number, directed: boolean, rnd: Rnd = Math.random): GraphInput {
   if (kind.shape === 'sides') return sides(n, rnd)
+  if (kind.shape === 'stages') return stages(n, rnd)
+  if (kind.shape === 'complete') return complete(n, rnd)
   for (let tries = 0; ; tries++) {
     const flow = kind.shape === 'flow'
     const nodes = flow
@@ -165,7 +194,7 @@ function layout(ids: string[], edges: GraphInput['edges'], shape: GraphKind['sha
   if (shape === 'flow') {
     column = reach({ nodes: [], edges, start, directed: true }, start)
     for (const id of ids) if (!column.has(id)) column.set(id, 0)
-  } else if (shape === 'ordered') {
+  } else if (shape === 'ordered' || shape === 'stages') {
     // A node stands to the right of every node that points at it. With a loop there is no such order.
     column = new Map(ids.map(id => [id, 0]))
     let moved = true
@@ -218,7 +247,7 @@ export function readGraph(text: string, max: number, kind: GraphKind, old: Graph
   if (!edges.length) return `Enter at least one edge, such as ${like}.`
   if (ids.size > max) return `Use up to ${max} nodes. You have ${ids.size}.`
   const names = [...ids].sort((a, b) => (a < b ? -1 : 1))
-  const flow = shape === 'flow'
+  const flow = shape === 'flow' || shape === 'stages'
   const start = flow && ids.has('S') ? 'S' : ids.has(old.start) ? old.start : names[0]
   const end = flow && ids.has('T') ? 'T' : old.end && ids.has(old.end) && old.end !== start ? old.end : names.findLast(id => id !== start)!
   const before = new Map(old.nodes.map(p => [p.id, p]))

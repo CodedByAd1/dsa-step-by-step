@@ -7,7 +7,17 @@ export interface NetNode { id: string; x: number; y: number; tone: Tone; /** Wri
 export interface NetEdge { a: string; b: string; tone: Tone | null; text?: string; dash?: boolean }
 /** A named list below or beside the graph. The space for `room` items of `chars` letters is kept free, so that nothing moves when it grows. */
 export interface Row { name: string; items: Item[]; room: number; chars?: number }
-export interface Grid { name?: string; rows: string[]; cols: string[]; cells: { text: string; tone?: Tone }[][] }
+export interface GridCell { text: string; tone?: Tone; /** Written small in its corner. */ mark?: string; /** Not filled in yet. */ open?: boolean }
+export interface Grid {
+  name?: string
+  rows: string[]
+  cols: string[]
+  cells: GridCell[][]
+  /** The names of this row and this column light up. */
+  at?: [row: number, col: number]
+  /** The largest width and height of a cell. */
+  most?: [number, number]
+}
 export interface Net { nodes: NetNode[]; edges: NetEdge[]; directed: boolean; rows: Row[]; grid?: Grid }
 
 /** What the picture should show of the graph at this moment. */
@@ -75,7 +85,7 @@ function areas(s: Net, box: Box): { graph: Area | null; side: Area | null } {
   return { graph: { ...all, h: box.h - h }, side: { ...all, y: box.h - h, h } }
 }
 
-function rowSize(r: Row, w: number) {
+export function rowSize(r: Row, w: number) {
   const chip = Math.max(27, 11 + (r.chars ?? 1) * 7.6)
   const per = Math.max(1, Math.floor(w / chip))
   return { chip, per, high: TITLE + Math.ceil(r.room / per) * 27 + 4 }
@@ -103,15 +113,32 @@ export function drawRows(rows: Row[], a: Area): Shape[] {
 export function drawGrid(g: Grid, a: Area): Shape[] {
   const [n, m] = [g.rows.length + 1, g.cols.length + 1]
   const top = g.name ? TITLE : 0
-  const [w, h] = [Math.min(46, (a.w - 6) / m), Math.min(34, (a.h - 6 - top) / n)]
-  const [x0, y0] = [a.x + (a.w - w * m) / 2, a.y + top + (a.h - top - h * n) / 2]
+  const [wide, high] = g.most ?? [46, 34]
+  const letters = (names: string[]) => Math.max(1, ...names.map(t => t.length))
+  // Rows with real names, and not only a letter, get a wider first column.
+  const named = letters(g.rows) > 2 ? letters(g.rows) * 7.4 + 10 : 0
+  const [w, h] = [Math.min(wide, named ? (a.w - 6 - named) / (m - 1) : (a.w - 6) / m), Math.min(high, (a.h - 6 - top) / n)]
+  const first = named || w
+  const [x0, y0] = [a.x + (a.w - first - w * (m - 1)) / 2, a.y + top + (a.h - top - h * n) / 2]
   const longest = Math.max(1, ...g.cells.flat().map(c => c.text.length))
   const size = Math.min(15, h * 0.62, (w - 3) / Math.max(1.4, longest * 0.6))
-  const at = (r: number, c: number) => ({ x: x0 + (c + 0.5) * w, y: y0 + (r + 0.5) * h })
+  const at = (r: number, c: number) => ({ x: c ? x0 + first + (c - 0.5) * w : x0 + first / 2, y: y0 + (r + 0.5) * h })
+  const head = (id: string, text: string, r: number, c: number, size: number, lit: boolean): Shape =>
+    lit ? { id, kind: 'box', ...at(r, c), w: (c ? w : first) - 2, h: h - 2, r: 4, tone: 'look', text, size } : { id, kind: 'text', ...at(r, c), tone: 'ink', text, size }
   const out: Shape[] = g.name ? [{ id: 'gt', kind: 'text', x: inside(g.name, a.x + a.w / 2, a), y: y0 - 7, tone: 'soft', text: g.name, size: 12.5 }] : []
-  g.cols.forEach((t, c) => out.push({ id: `gc:${c}`, kind: 'text', ...at(0, c + 1), tone: 'ink', text: t, size: Math.min(14, h * 0.6) }))
-  g.rows.forEach((t, r) => out.push({ id: `gr:${r}`, kind: 'text', ...at(r + 1, 0), tone: 'ink', text: t, size: Math.min(14, h * 0.6) }))
-  g.cells.forEach((row, r) => row.forEach((c, k) => out.push({ id: `g:${r},${k}`, kind: 'box', ...at(r + 1, k + 1), w: w - 2, h: h - 2, r: 4, tone: c.tone ?? 'dim', text: c.text, size })))
+  g.cols.forEach((t, c) => out.push(head(`gc:${c}`, t, 0, c + 1, Math.min(14, h * 0.6, w / (letters(g.cols) * 0.62)), g.at?.[1] === c)))
+  g.rows.forEach((t, r) => out.push(head(`gr:${r}`, t, r + 1, 0, Math.min(14, h * 0.6), g.at?.[0] === r)))
+  g.cells.forEach((row, r) => row.forEach((c, k) => {
+    const p = at(r + 1, k + 1)
+    // A long number moves over to make room for the small letter in the corner. If it would get too small, the letter goes.
+    const beside = Math.min(size, (w - 16) / (c.text.length * 0.6))
+    const mark = c.mark && w >= 30 && beside > 9
+    const aside = mark && c.text.length * size * 0.6 > w - 28
+    const ink: Tone = c.tone === 'focus' || c.tone === 'done' || c.tone === 'move' ? 'sheet' : 'ink'
+    out.push({ id: `g:${r},${k}`, kind: 'box', ...p, w: w - 2, h: h - 2, r: 4, tone: c.open ? 'line' : c.tone ?? 'dim', hollow: c.open, width: 1, text: aside ? '' : c.text, size })
+    if (aside) out.push({ id: `gt:${r},${k}`, kind: 'text', x: p.x + 6, y: p.y, tone: ink, text: c.text, size: beside })
+    if (mark) out.push({ id: `gm:${r},${k}`, kind: 'text', x: p.x - w / 2 + 8, y: p.y - h * 0.24, tone: ink, text: c.mark, size: Math.min(11, h * 0.36) })
+  }))
   return out
 }
 
