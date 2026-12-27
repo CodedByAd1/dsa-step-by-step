@@ -13,8 +13,8 @@ function run(values: number[]) {
     const show = () => {
       s.marks = i === j ? [{ text: 'i, j', slot: i }] : [...(i < lo ? [] : [{ text: 'i', slot: i }]), ...(j > hi ? [] : [{ text: 'j', slot: j }])]
       s.spans = [
-        ...(i > lo ? [{ id: 'small', text: `at most ${p.v}`, from: lo, to: i - 1, lane: 0 as const }] : []),
-        ...(j < hi && j >= i ? [{ id: 'large', text: `at least ${p.v}`, from: j + 1, to: hi, lane: 0 as const }] : []),
+        ...(i > lo ? [{ id: 'small', text: `${p.v} or less`, from: lo, to: i - 1, lane: 0 as const }] : []),
+        ...(j < hi && j >= i ? [{ id: 'large', text: `${p.v} or more`, from: j + 1, to: hi, lane: 0 as const }] : []),
       ]
     }
     s.part = between(lo, hi)
@@ -35,7 +35,7 @@ function run(values: number[]) {
         if (v <= p.v) break
       }
       if (i >= j) {
-        k.step(12, `i and j have met. Everything up to position ${j + 1} is at most ${p.v}, and everything after it is at least ${p.v}. Sort each side on its own.`)
+        k.step(12, `i and j have met. Everything up to position ${j + 1} is less than or equal to ${p.v}, and everything after it is greater than or equal to ${p.v}. Sort each side on its own.`)
         s.marks = s.spans = []
         s.focus = undefined
         return j

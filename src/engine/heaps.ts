@@ -141,7 +141,7 @@ export function plainHeap({ max = false, d = 2, ...page }: { max?: boolean; d?: 
         paint([it, 'focus'])
         say(1, i ? `Put ${key} in the first free place, position ${i}. Its parent is ${a[h.up(i)].key}, at position ${h.up(i)}.` : `The heap is empty, so ${key} goes to position 0 and is the root.`)
         climb(i, 2)
-        say(2, `Done. Every parent is ${max ? 'at least as large as' : 'no larger than'} its children, so the ${least} key, ${a[0].key}, is at the root.`)
+        say(2, `Done. Every parent is ${max ? 'greater than or equal to' : 'less than or equal to'} its children, so the ${least} key, ${a[0].key}, is at the root.`)
       },
       take() {
         if (!a.length) return say(1, underflow)

@@ -6,7 +6,7 @@ export const about: About = {
   how: [
     'Make a count for each possible value, all starting at 0.',
     'Go through the list once and add 1 to the count of each number.',
-    'Add up the counts from left to right. Each count now says how many numbers are at most that value.',
+    'Add up the counts from left to right. Each count now says how many numbers are less than or equal to that value.',
     'Go through the list from the end. The count of a number is its position. Put it there and take 1 off the count.',
   ],
   cost: [

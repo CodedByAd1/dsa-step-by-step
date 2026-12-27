@@ -37,7 +37,7 @@ function run(values: number[]) {
     counts['Count updates'] += v - p
     before = p
     open = v
-    k.step(5, `Add the count before it: ${count.get(p)} + ${own} = ${count.get(v)}. So ${plural(count.get(v)!, 'number')} in the list ${count.get(v) === 1 ? 'is' : 'are'} at most ${v}.`)
+    k.step(5, `Add the count before it: ${count.get(p)} + ${own} = ${count.get(v)}. So ${plural(count.get(v)!, 'number')} in the list ${count.get(v) === 1 ? 'is' : 'are'} less than or equal to ${v}.`)
   }
   before = undefined
   s.spans = [...s.spans, { id: 'out', text: 'sorted list', from: 0, to: n - 1, lane: 1 }]

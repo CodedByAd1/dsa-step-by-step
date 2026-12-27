@@ -94,7 +94,7 @@ export function lomuto(k: Sorter, lo: number, hi: number, line: { pivot: number;
     const { v } = a[j]
     const small = v <= p.v
     show(j)
-    k.compare(line.compare, small ? `Is ${v} at most ${p.v}? Yes, so it belongs on the small side.` : `Is ${v} at most ${p.v}? No, so it stays on the large side.`, a[j])
+    k.compare(line.compare, small ? `Is ${v} less than or equal to ${p.v}? Yes, so it belongs on the small side.` : `Is ${v} less than or equal to ${p.v}? No, so it stays on the large side.`, a[j])
     if (small) {
       const other = a[i].v
       const now = k.swap(i, j)
@@ -108,7 +108,7 @@ export function lomuto(k: Sorter, lo: number, hi: number, line: { pivot: number;
   s.marks = s.spans = []
   s.done.add(p)
   k.step(line.place, i === hi
-    ? `Every number was at most ${p.v}, so the pivot stays where it is. This is its final place.`
+    ? `Every number was less than or equal to ${p.v}, so the pivot stays where it is. This is its final place.`
     : `Swap the pivot ${p.v} with ${other}. Smaller numbers are on its left, larger ones on its right, so ${p.v} is in its final place.`, now)
   s.focus = undefined
   return i

@@ -5,7 +5,7 @@ export const about: About = {
   picture: 'A class lines up by height. One student steps out, everyone shorter moves to the left of them and everyone taller to the right. That student never has to move again. Each side then repeats this on its own.',
   how: [
     'Take the last number of the part you are sorting. This is the pivot.',
-    'Check the other numbers from left to right. Swap each one that is at most the pivot into the small side at the front.',
+    'Check the other numbers from left to right. Swap each one that is less than or equal to the pivot into the small side at the front.',
     'Swap the pivot in between the two sides. It is now in its final place.',
     'Repeat on the small side and on the large side, until every part has one number or none.',
   ],

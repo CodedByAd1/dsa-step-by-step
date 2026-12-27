@@ -6,7 +6,7 @@ export const about: About = {
   how: [
     'Take a square with sides of length 1, and draw a quarter of a circle with radius 1 into it. Its area is pi / 4.',
     'Choose a random place in the square: two random numbers x and y from 0 to 1.',
-    'The place is inside the circle if x² + y² is at most 1.',
+    'The place is inside the circle if x² + y² is less than or equal to 1.',
     'Do this n times. The share of places inside comes close to the area pi / 4.',
     'So 4 times this share is a guess for pi.',
   ],

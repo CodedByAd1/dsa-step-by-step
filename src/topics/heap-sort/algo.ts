@@ -16,10 +16,10 @@ function run(values: number[]) {
   k.step(0, `Here are ${n} numbers to sort. The tree shows the same list: the children of position i are at 2i + 1 and 2i + 2.`)
   for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
     s.focus = a[i]
-    k.step(2, `Start with ${a[i].v} at position ${i}. Make sure it is at least as large as everything below it.`)
+    k.step(2, `Start with ${a[i].v} at position ${i}. Make sure it is greater than or equal to everything below it.`)
     sift(i)
   }
-  k.step(3, `Every parent is now at least as large as its children. This is a max heap, so the largest number, ${a[0].v}, is at the top.`)
+  k.step(3, `Every parent is now greater than or equal to its children. This is a max heap, so the largest number, ${a[0].v}, is at the top.`)
   while (size > 1) {
     const [top, last] = [a[0], a[size - 1]]
     const now = k.swap(0, --size)

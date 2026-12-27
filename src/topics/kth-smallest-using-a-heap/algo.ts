@@ -16,7 +16,7 @@ function run(input: Rank) {
   m.step(1, `Put the first ${plural(k, 'number')} in the heap.`, { move: a.slice(0, k) })
   for (let i = Math.floor(k / 2) - 1; i >= 0; i--) {
     s.focus = a[i]
-    m.step(1, `Make it a max heap: check that ${a[i].v} is at least as large as everything below it.`)
+    m.step(1, `Make it a max heap: check that ${a[i].v} is greater than or equal to everything below it.`)
     siftDown(m, i, k - 1, 0, line)
   }
   for (let i = k; i < n; i++) {

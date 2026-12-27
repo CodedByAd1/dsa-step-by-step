@@ -11,7 +11,7 @@ vector<int> countingSort(const vector<int>& a) {
     vector<int> count(high - low + 1, 0);
     for (int value : a) count[value - low]++;
     for (size_t i = 1; i < count.size(); i++) {
-        count[i] += count[i - 1];        // how many numbers are at most low + i
+        count[i] += count[i - 1];        // how many numbers are <= low + i
     }
     vector<int> out(a.size());
     for (int i = (int)a.size() - 1; i >= 0; i--) {   // last to first keeps equal numbers in order
