@@ -79,7 +79,7 @@ const topic: Topic<Letters, State> = {
   slug: 'suffix-array',
   title: 'Suffix array',
   input: { kind: 'text', min: 2, max: 11, phoneMax: 9 },
-  text: { ...lettersText, samples: [['BANANA'], ['MISSISSIPPI'], ['ABABAB'], ['AAAAA'], ['RAIPUR'], ['NITNITNIT']] },
+  text: { ...lettersText, samples: [['BANANA'], ['MISSISSIPPI'], ['ABABAB'], ['AAAAA'], ['RAIPUR'], ['CANCANCAN']] },
   start: { text: 'BANANA' },
   legend: [['focus', 'Letters used so far'], ['look', 'Rank still shared'], ['done', 'Rank of its own']],
   pseudo: [

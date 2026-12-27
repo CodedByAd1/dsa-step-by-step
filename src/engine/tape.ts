@@ -67,7 +67,7 @@ export interface Letters { text: string }
 /** What the pages about making a text shorter ask for. */
 export const lettersText = {
   fields: ['Your text, letters only'],
-  samples: [['BANANABANANA'], ['AAAAABBBCCDA'], ['ABRACADABRA'], ['ABABABABAB'], ['MISSISSIPPI'], ['NITRAIPUR']],
+  samples: [['BANANABANANA'], ['AAAAABBBCCDA'], ['ABRACADABRA'], ['ABABABABAB'], ['MISSISSIPPI'], ['ALGORITHM']],
   read([text]: string[], max: number): { text: string } | string {
     const s = text.replace(/\s+/g, '').toUpperCase()
     return /^[A-Z]+$/.test(s) && s.length >= 2 && s.length <= max ? { text: s } : `Use 2 to ${max} letters from A to Z.`

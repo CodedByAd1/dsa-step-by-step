@@ -4,8 +4,8 @@ import { ThemeToggle } from '../components/ThemeToggle.tsx'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: { default: 'DSA Visualizer, CSE NIT Raipur', template: '%s | DSA Visualizer, CSE NIT Raipur' },
-  description: 'Step-by-step pictures of data structures and algorithms for students of Computer Science and Engineering at NIT Raipur.',
+  title: { default: 'DSA Visualizer', template: '%s | DSA Visualizer' },
+  description: 'Step-by-step pictures of data structures and algorithms for students of computer science.',
 }
 export const viewport: Viewport = { themeColor: '#053c5e' }
 
@@ -21,8 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <header className="top">
           <div className="wrap">
             <Link prefetch={false} href="/" className="brand">
-              <img src="/emblem.webp" alt="" width="46" height="50" />
-              <span><strong>DSA Visualizer</strong><span className="wide">Computer Science &amp; Engineering, NIT Raipur</span><span className="narrow">CSE, NIT Raipur</span></span>
+              <span><strong>DSA Visualizer</strong><span>Data structures and algorithms</span></span>
             </Link>
             <nav aria-label="Main">
               <Link prefetch={false} href="/#topics">Topics</Link>
@@ -34,8 +33,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <main id="content">{children}</main>
         <footer className="bottom">
           <div className="wrap">
-            <p><strong>Department of Computer Science &amp; Engineering</strong><br />National Institute of Technology Raipur</p>
-            <p>A student project. It is not the department’s official website, which is at <a href="https://www.nitrr.ac.in/aboutcse.php">nitrr.ac.in</a>.</p>
+            <p><strong>DSA Visualizer</strong><br />A student project for learning data structures and algorithms.</p>
           </div>
         </footer>
       </body>
