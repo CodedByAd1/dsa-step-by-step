@@ -1,6 +1,7 @@
 import all from './topics.json' with { type: 'json' }
 import type { GraphKind } from '../engine/graphs.ts'
 import type { Hunt } from '../engine/hunt.ts'
+import type { Two } from '../engine/matrices.ts'
 import type { Op, OpsInput } from '../engine/types.ts'
 
 export interface TopicInfo { slug: string; name: string; category: string; syllabus: string[] }
@@ -8,6 +9,10 @@ export const topics: TopicInfo[] = all
 
 /** Topics that are built. Each has a folder in src/topics and an entry in components/loaders.ts. */
 export const ready = [
+  'array-operations-traverse-insert-delete', 'multidimensional-arrays-and-address-calculation', 'sparse-matrix-as-triplets', 'sparse-matrix-transpose-simple', 'sparse-matrix-transpose-fast',
+  'matrix-multiplication-standard', 'matrix-multiplication-divide-and-conquer', 'strassen-matrix-multiplication',
+  'recursion-and-the-call-stack-factorial', 'recursion-fibonacci', 'euclids-gcd', 'fast-exponentiation', 'tower-of-hanoi',
+  'maximum-subarray-divide-and-conquer', 'maximum-subarray-kadane', 'sieve-of-eratosthenes',
   'singly-linked-list', 'doubly-linked-list', 'circular-linked-list', 'circular-doubly-linked-list',
   'overflow-underflow-and-the-free-list', 'reversing-a-linked-list', 'merging-two-sorted-lists', 'cycle-detection-tortoise-and-hare', 'polynomial-addition-with-linked-lists',
   'stack-using-an-array', 'stack-using-a-linked-list', 'balanced-brackets', 'infix-to-postfix', 'infix-to-prefix', 'evaluating-a-postfix-expression',
@@ -40,7 +45,7 @@ export const ready = [
 export const featured = ['quick-sort-lomuto-partition', 'doubly-linked-list', 'avl-tree', 'circular-queue', 'dijkstra-heap-version', 'radix-sort', 'longest-common-subsequence', 'k-d-tree', 'b-tree']
 
 /** Only topics that solve the same problem can be compared. `first` is the pair shown at the start, and `start` its input, if not that of the first one. `graph` says which graphs suit all of them. */
-export const groups: { name: string; slugs: string[]; first: [string, string]; start?: OpsInput | Hunt; graph?: GraphKind }[] = [
+export const groups: { name: string; slugs: string[]; first: [string, string]; start?: OpsInput | Hunt | Two; graph?: GraphKind }[] = [
   {
     name: 'Sorting',
     // External merge sort is left out: it sorts a file that does not fit in memory, which is a different problem.
@@ -59,6 +64,14 @@ export const groups: { name: string; slugs: string[]; first: [string, string]; s
     slugs: ['kth-smallest-quickselect', 'kth-smallest-randomized-select', 'kth-smallest-median-of-medians', 'kth-smallest-using-a-heap'],
     first: ['kth-smallest-quickselect', 'kth-smallest-using-a-heap'],
   },
+  {
+    name: 'Matrix multiplication',
+    slugs: ['matrix-multiplication-standard', 'matrix-multiplication-divide-and-conquer', 'strassen-matrix-multiplication'],
+    first: ['matrix-multiplication-standard', 'strassen-matrix-multiplication'],
+    start: { a: [[1, 2], [3, 4]], b: [[5, 6], [7, 8]] },
+  },
+  { name: 'Turning a sparse matrix over', slugs: ['sparse-matrix-transpose-simple', 'sparse-matrix-transpose-fast'], first: ['sparse-matrix-transpose-simple', 'sparse-matrix-transpose-fast'] },
+  { name: 'Maximum subarray', slugs: ['maximum-subarray-divide-and-conquer', 'maximum-subarray-kadane'], first: ['maximum-subarray-divide-and-conquer', 'maximum-subarray-kadane'] },
   {
     name: 'Heaps',
     // A max heap gives out the largest key, so it does not solve the same problem.

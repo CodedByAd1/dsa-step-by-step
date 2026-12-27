@@ -1,19 +1,17 @@
-import type { Box, Shape, Tone, Topic } from '../../engine/types.ts'
-import { type BarsState, drawBars, plan } from '../../engine/bars.ts'
-import { clamp, plural } from '../../engine/record.ts'
+import type { Box, Topic } from '../../engine/types.ts'
+import { type BarsState, drawBars, drawParts, type Part, plan } from '../../engine/bars.ts'
+import { plural } from '../../engine/record.ts'
 import { between, type Item, sorter, START } from '../../engine/sorter.ts'
 
-/** One call of the method, drawn as a box under its part of the list. */
-interface Call { lo: number; hi: number; depth: number; text: string; tone: Tone }
-interface PartsState extends BarsState { calls: Call[] }
+interface PartsState extends BarsState { calls: Part[] }
 
 function run(values: number[]) {
-  const calls: Call[] = []
+  const calls: Part[] = []
   const k = sorter(values, 1, ['Comparisons'], () => ({ calls: calls.map(c => ({ ...c })) }))
   const { a, s } = k
 
   function solve(lo: number, hi: number, depth: number): [Item, Item] {
-    const call: Call = { lo, hi, depth, text: '', tone: 'look' }
+    const call: Part = { lo, hi, depth, text: '', tone: 'look' }
     calls.push(call)
     s.part = between(lo, hi)
     const answer = (min: Item, max: Item): [Item, Item] => {
@@ -59,16 +57,8 @@ function draw(s: PartsState, box: Box) {
   const levels = Math.ceil(Math.log2(n)) + 1
   const row = Math.min(26, (box.h * 0.52) / levels)
   const foot = row * levels + 8
-  const out: Shape[] = drawBars(s, box, foot)
   const { pitch, x, base } = plan(n, box, 1, foot, 0)
-  for (const c of s.calls) {
-    const w = (c.hi - c.lo + 1) * pitch - 4
-    out.push({
-      id: `call:${c.lo}:${c.hi}`, kind: 'box', x: (x(c.lo) + x(c.hi)) / 2, y: base(0) + 8 + (c.depth + 0.5) * row, w, h: row - 3, r: 4,
-      tone: c.text ? c.tone : 'line', hollow: !c.text, width: 1.5, text: c.text, size: clamp(Math.min(row * 0.62, w / (Math.max(4, c.text.length) * 0.56)), 7, 15),
-    })
-  }
-  return out
+  return [...drawBars(s, box, foot), ...drawParts(s.calls, x, pitch, base(0) + 8, row)]
 }
 
 const topic: Topic<number[], PartsState> = {

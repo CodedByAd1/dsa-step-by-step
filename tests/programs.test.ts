@@ -16,6 +16,20 @@ const words = (s: string) => s.trim().split(/\s+/).join(' ')
 // What each program prints when a student runs it as shown. The sorts all print the same list.
 const prints: Record<string, { py: string; cpp: string; optimized?: string }> = {
   'avl-tree': { py: 'True False', cpp: 'found missing' },
+  'array-operations-traverse-insert-delete': { py: '42 [17, 50, 68, 25]', cpp: '42: 17 50 68 25' },
+  'multidimensional-arrays-and-address-calculation': { py: '224 228 256', cpp: '224 228 256' },
+  'sparse-matrix-as-triplets': { py: '(3, 4) [(0, 2, 3), (1, 0, 4), (2, 1, 5), (2, 3, 6)] True', cpp: '0 2 3 1 0 4 2 1 5 2 3 6 true' },
+  ...Object.fromEntries(['simple', 'fast'].map(s => [`sparse-matrix-transpose-${s}`, { py: '[(0, 1, 4), (1, 2, 5), (2, 0, 3), (3, 2, 6)]', cpp: '0 1 4 1 2 5 2 0 3 3 2 6' }])),
+  ...Object.fromEntries(['matrix-multiplication-standard', 'strassen-matrix-multiplication optimized'].map(s => [s, { py: '[[20, 16], [56, 34]]', cpp: '20 16 56 34' }])),
+  ...Object.fromEntries(['matrix-multiplication-divide-and-conquer', 'strassen-matrix-multiplication'].map(s => [s, { py: '[[19, 22], [43, 50]]', cpp: '19 22 43 50' }])),
+  'recursion-and-the-call-stack-factorial': { py: '120', cpp: '120' },
+  'recursion-fibonacci': { py: '[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]', cpp: '0 1 1 2 3 5 8 13 21 34' },
+  'euclids-gcd': { py: '6 1', cpp: '6 1' },
+  'fast-exponentiation': { py: '1594323', cpp: '1594323' },
+  'tower-of-hanoi': { py: '1 A C 2 A B 1 C B 3 A C 1 B A 2 B C 1 A C', cpp: '1 A C 2 A B 1 C B 3 A C 1 B A 2 B C 1 A C' },
+  'maximum-subarray-divide-and-conquer': { py: '6', cpp: '6' },
+  'maximum-subarray-kadane': { py: '(6, 3, 6)', cpp: '6 3 6' },
+  'sieve-of-eratosthenes': { py: '[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]', cpp: '2 3 5 7 11 13 17 19 23 29' },
   'graph-terms-directed-multigraph-weighted': { py: "['A', 'B', 'D'] 3 2 1 True True", cpp: 'ABD 3 2 1 1 1' },
   'graph-representations-adjacency-matrix-and-list': { py: '0 1 1 0 1 0 1 0 1 1 0 1 0 0 1 0 0 [1, 2] 1 [0, 2] 2 [0, 1, 3] 3 [2]', cpp: '0 1 1 0 1 0 1 0 1 1 0 1 0 0 1 0 0: 1 2 1: 0 2 2: 0 1 3 3: 2' },
   'graph-representations-adjacency-matrix-and-list optimized': { py: '[0, 2, 4, 7, 8] [1, 2, 0, 2, 0, 1, 3, 2] [0, 1, 3]', cpp: '0 2 4 7 8 1 2 0 2 0 1 3 2 0 1 3' },
@@ -133,6 +147,8 @@ test('programs', { concurrency: Math.max(4, availableParallelism() - 4) }, async
     t.test('c++ heaps are correct', async () => assert.match(await build('tests/heaps.cpp', '.cache/bin/heaps-all.exe'), /heaps ok/)),
     t.test('python dynamic programming is correct', async () => assert.match((await sh('python', ['tests/dynamic.py'], opts)).stdout, /dynamic ok/)),
     t.test('c++ dynamic programming is correct', async () => assert.match(await build('tests/dynamic.cpp', '.cache/bin/dynamic-all.exe'), /dynamic ok/)),
+    t.test('python arrays, matrices and recursion are correct', async () => assert.match((await sh('python', ['tests/arrays.py'], opts)).stdout, /arrays ok/)),
+    t.test('c++ arrays, matrices and recursion are correct', async () => assert.match(await build('tests/arrays.cpp', '.cache/bin/arrays-all.exe'), /arrays ok/)),
   ]
   for (const slug of ready) for (const version of ['readable', 'optimized'] as const) {
     const base = `src/topics/${slug}/${version}`

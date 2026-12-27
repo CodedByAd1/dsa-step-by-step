@@ -11,7 +11,7 @@
 {"slug": "amortized-analysis-binary-counter", "name": "Amortized analysis: binary counter", "category": "Analysis of algorithms", "syllabus": ["AA 1", "ADS 1"]},
 {"slug": "amortized-analysis-dynamic-array", "name": "Amortized analysis: dynamic array", "category": "Analysis of algorithms", "syllabus": ["AA 1", "ADS 1"]},
 {"slug": "array-operations-traverse-insert-delete", "name": "Array operations: traverse, insert, delete", "category": "Arrays, matrices and recursion", "syllabus": ["DS 1"]},
-{"slug": "multidimensional-arrays-and-address-calculation", "name": "Multidimensional arrays and address calculation", "category": "Arrays, matrices and recursion", "syllabus": ["DS 1"]},
+{"slug": "multidimensional-arrays-and-address-calculation", "name": "Multidimensional arrays: address calculation", "category": "Arrays, matrices and recursion", "syllabus": ["DS 1"]},
 {"slug": "sparse-matrix-as-triplets", "name": "Sparse matrix as triplets", "category": "Arrays, matrices and recursion", "syllabus": ["DS 1"]},
 {"slug": "sparse-matrix-transpose-simple", "name": "Sparse matrix transpose: simple", "category": "Arrays, matrices and recursion", "syllabus": ["DS 1"]},
 {"slug": "sparse-matrix-transpose-fast", "name": "Sparse matrix transpose: fast", "category": "Arrays, matrices and recursion", "syllabus": ["DS 1"]},

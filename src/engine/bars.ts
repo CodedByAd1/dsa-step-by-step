@@ -50,3 +50,13 @@ export function drawBars(s: BarsState, box: Box, foot = s.lanes === 1 ? 48 : 28,
   }
   return out
 }
+
+/** One call of a method that cuts a list in halves, drawn as a box under its part of the list. */
+export interface Part { lo: number; hi: number; depth: number; text: string; tone: Tone }
+export const drawParts = (parts: Part[], x: (slot: number) => number, pitch: number, top: number, row: number) => parts.map((c): Shape => {
+  const w = (c.hi - c.lo + 1) * pitch - 4
+  return {
+    id: `call:${c.lo}:${c.hi}`, kind: 'box', x: (x(c.lo) + x(c.hi)) / 2, y: top + (c.depth + 0.5) * row, w, h: row - 3, r: 4,
+    tone: c.text ? c.tone : 'line', hollow: !c.text, width: 1.5, text: c.text, size: clamp(Math.min(row * 0.62, w / (Math.max(4, c.text.length) * 0.56)), 7, 15),
+  }
+})
