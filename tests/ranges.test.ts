@@ -6,7 +6,11 @@ import { pickInt, points, type Rnd } from '../src/engine/random.ts'
 import type { Ask } from '../src/engine/ranges.ts'
 import type { Stab } from '../src/engine/stabs.ts'
 import type { Frame } from '../src/engine/types.ts'
+import sumTree from '../src/topics/segment-tree-range-sum/algo.ts'
+import fenwick from '../src/topics/fenwick-tree/algo.ts'
 import { runs } from './check.ts'
+
+const topics = { 'segment-tree-range-sum': sumTree, 'fenwick-tree': fenwick }
 
 const many = <T>(n: number, make: (i: number) => T) => Array.from({ length: n }, (_, i) => make(i))
 const sum = (a: number[]) => a.reduce((p, q) => p + q, 0)
@@ -59,7 +63,7 @@ test('dynamic segment tree', () => runs('dynamic-segment-tree', 300, (max, rnd) 
   return { puts: many(pickInt(1, max, rnd), () => [pickInt(1, 64, rnd), pickInt(1, 99, rnd)] as [number, number]), ask: [a, pickInt(a, 64, rnd)] as [number, number] }
 }, ({ puts, ask: [a, b] }, end) => {
   assert.equal(last(end.note, 'is '), sum(puts.filter(([p]) => a <= p && p <= b).map(p => p[1])))
-  assert.equal(end.counts['Boxes made'], end.state.length)
+  assert.equal(end.counts['Nodes made'], end.state.length)
 }))
 
 const stab = (max: number, rnd: Rnd): Stab => ({ spans: many(pickInt(1, max, rnd), () => { const a = pickInt(1, 16, rnd); return [a, pickInt(a, 16, rnd)] }), point: pickInt(1, 16, rnd) })
@@ -107,3 +111,21 @@ test('TV-tree finds the nearest vector', () => runs('tv-tree', 300, (max, rnd) =
   assert.equal(last(end.note, 'distance of '), least(all))
   assert.equal(all[end.note.charCodeAt(27) - 65], least(all), end.note)
 }))
+
+test('in a tree over a list every node hangs on one link, and nodes, names and numbers never touch', () => {
+  for (const slug of ['segment-tree-range-sum', 'fenwick-tree'] as const) for (let n = 2; n <= 16; n++) {
+    const { run, draw } = topics[slug]
+    const { state } = run({ list: many(n, () => 99), what: 'Change', a: 1, b: 98 }).at(-1)!
+    const sizes = [{ w: 812, h: 255 }, { w: 812, h: 380 }, ...(n <= 12 ? [{ w: 421, h: 145 }] : []), ...(n <= 10 ? [{ w: 328, h: 270 }] : [])]
+    for (const box of sizes) {
+      const shapes = draw(state, box)
+      const at = (kind: string) => shapes.filter(s => s.id.startsWith(kind))
+      const alone = state.boxes.filter((b: any) => !state.boxes.some((p: any) => p !== b && p.lo <= b.lo && b.hi <= p.hi)).length
+      assert.equal(at('e:').length, state.boxes.length - alone)
+      if (slug === 'segment-tree-range-sum') assert.equal(alone, 1)
+      const solid = [...at('n:'), ...at('v:'), ...at('k:').map(s => ({ ...s, w: s.text!.length * 5, h: 8 }))]
+      solid.forEach((p, i) => solid.slice(i + 1).forEach(q => assert.ok(
+        Math.abs(p.x - q.x) >= (p.w! + q.w!) / 2 - 0.5 || Math.abs(p.y - q.y) >= (p.h! + q.h!) / 2 - 0.5, `${slug}, ${n} numbers, ${box.w}x${box.h}: ${p.id} and ${q.id} touch`)))
+    }
+  }
+})

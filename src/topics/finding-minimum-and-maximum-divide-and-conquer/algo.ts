@@ -1,17 +1,18 @@
 import type { Box, Topic } from '../../engine/types.ts'
-import { type BarsState, drawBars, drawParts, type Part, plan } from '../../engine/bars.ts'
+import { type BarsState, drawBars, plan } from '../../engine/bars.ts'
 import { plural } from '../../engine/record.ts'
 import { between, type Item, sorter, START } from '../../engine/sorter.ts'
+import { drawSpanTree, HEAD, rowFor, type SpanNode } from '../../engine/spantree.ts'
 
-interface PartsState extends BarsState { calls: Part[] }
+interface PartsState extends BarsState { calls: SpanNode[] }
 
 function run(values: number[]) {
-  const calls: Part[] = []
+  const calls: SpanNode[] = []
   const k = sorter(values, 1, ['Comparisons'], () => ({ calls: calls.map(c => ({ ...c })) }))
   const { a, s } = k
 
   function solve(lo: number, hi: number, depth: number): [Item, Item] {
-    const call: Part = { lo, hi, depth, text: '', tone: 'look' }
+    const call: SpanNode = { lo, hi, row: depth, text: '', tone: 'look' }
     calls.push(call)
     s.part = between(lo, hi)
     const answer = (min: Item, max: Item): [Item, Item] => {
@@ -54,11 +55,11 @@ function run(values: number[]) {
 
 function draw(s: PartsState, box: Box) {
   const n = s.bars.length
-  const levels = Math.ceil(Math.log2(n)) + 1
-  const row = Math.min(26, (box.h * 0.52) / levels)
-  const foot = row * levels + 8
+  const levels = Math.ceil(Math.log2(n))
+  const row = rowFor(box.h * 0.6, levels)
+  const foot = row * levels + HEAD
   const { pitch, x, base } = plan(n, box, 1, foot, 0)
-  return [...drawBars(s, box, foot), ...drawParts(s.calls, x, pitch, base(0) + 8, row)]
+  return [...drawBars(s, box, foot), ...drawSpanTree(s.calls, { x, pitch, top: base(0), row })]
 }
 
 const topic: Topic<number[], PartsState> = {

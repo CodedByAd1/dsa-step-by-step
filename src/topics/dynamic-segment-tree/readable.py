@@ -1,4 +1,4 @@
-class Box:
+class Node:
     def __init__(self):
         self.sum = 0
         self.left = self.right = None           # made only when they are needed
@@ -9,32 +9,32 @@ class DynamicSegmentTree:
 
     def __init__(self, size):
         self.size = size
-        self.root = Box()
+        self.root = Node()
 
     def add(self, place, value):
-        box, lo, hi = self.root, 1, self.size
+        node, lo, hi = self.root, 1, self.size
         while True:
-            box.sum += value
+            node.sum += value
             if lo == hi:
                 return
             mid = (lo + hi) // 2
             if place <= mid:
-                box.left = box.left or Box()
-                box, hi = box.left, mid
+                node.left = node.left or Node()
+                node, hi = node.left, mid
             else:
-                box.right = box.right or Box()
-                box, lo = box.right, mid + 1
+                node.right = node.right or Node()
+                node, lo = node.right, mid + 1
 
     def query(self, first, last):
         return self._query(self.root, 1, self.size, first, last)
 
-    def _query(self, box, lo, hi, first, last):
-        if box is None or hi < first or last < lo:      # nothing was ever added here
+    def _query(self, node, lo, hi, first, last):
+        if node is None or hi < first or last < lo:      # nothing was ever added here
             return 0
         if first <= lo and hi <= last:
-            return box.sum
+            return node.sum
         mid = (lo + hi) // 2
-        return self._query(box.left, lo, mid, first, last) + self._query(box.right, mid + 1, hi, first, last)
+        return self._query(node.left, lo, mid, first, last) + self._query(node.right, mid + 1, hi, first, last)
 
 
 if __name__ == "__main__":

@@ -3,32 +3,32 @@ class IntervalSegmentTree:
 
     def __init__(self, intervals, size):
         self.size = size
-        self.names = [[] for _ in range(4 * size)]      # the intervals written into each box
+        self.names = [[] for _ in range(4 * size)]      # the intervals written into each node
         for i, (start, end) in enumerate(intervals):
             self._store(1, 1, size, i, start, end)
 
-    def _store(self, box, lo, hi, i, start, end):
+    def _store(self, node, lo, hi, i, start, end):
         if hi < start or end < lo:
             return
-        if start <= lo and hi <= end:           # the box lies inside the interval
-            self.names[box].append(i)
+        if start <= lo and hi <= end:           # the node lies inside the interval
+            self.names[node].append(i)
             return
         mid = (lo + hi) // 2
-        self._store(2 * box, lo, mid, i, start, end)
-        self._store(2 * box + 1, mid + 1, hi, i, start, end)
+        self._store(2 * node, lo, mid, i, start, end)
+        self._store(2 * node + 1, mid + 1, hi, i, start, end)
 
     def containing(self, place):
         found = []
-        box, lo, hi = 1, 1, self.size
+        node, lo, hi = 1, 1, self.size
         while True:
-            found += self.names[box]
+            found += self.names[node]
             if lo == hi:
                 return found
             mid = (lo + hi) // 2
             if place <= mid:
-                box, hi = 2 * box, mid
+                node, hi = 2 * node, mid
             else:
-                box, lo = 2 * box + 1, mid + 1
+                node, lo = 2 * node + 1, mid + 1
 
 
 if __name__ == "__main__":

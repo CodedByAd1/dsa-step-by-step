@@ -1,12 +1,13 @@
-import { among, type Ask, asking, drawRanges, places, type RangeBox, type Ranges } from '../../engine/ranges.ts'
+import { among, type Ask, asking, drawRanges, places, type Ranges } from '../../engine/ranges.ts'
 import { plural, recorder } from '../../engine/record.ts'
+import type { SpanNode } from '../../engine/spantree.ts'
 import type { Tone, Topic } from '../../engine/types.ts'
 
 function run({ list, what, a, b }: Ask) {
   const n = list.length
   const now = [...list]
   const size = Math.ceil(Math.sqrt(n))
-  const boxes: (RangeBox & { v: number })[] = []
+  const boxes: (SpanNode & { v: number })[] = []
   for (let lo = 1; lo <= n; lo += size) boxes.push({ lo, hi: Math.min(n, lo + size - 1), row: 0, v: 0, text: '', tone: 'idle' })
   const block = (i: number) => boxes[Math.floor((i - 1) / size)]
   const lit = new Map<number, Tone>()
@@ -14,8 +15,8 @@ function run({ list, what, a, b }: Ask) {
   const { step, counts, frames } = recorder(what === 'Ask' ? ['Values read', 'Sum'] : what === 'Build' ? ['Blocks filled'] : ['Values written'], (): Ranges => ({
     list: now.map((v, i) => ({ id: String(i), text: String(v), tone: lit.get(i + 1) ?? 'idle' })), boxes: boxes.map(x => ({ ...x })), rows: 1, want,
   }))
-  const write = (x: RangeBox & { v: number }, v: number) => { x.v = v; x.text = String(v) }
-  const values = (x: RangeBox) => now.slice(x.lo - 1, x.hi)
+  const write = (x: SpanNode & { v: number }, v: number) => { x.v = v; x.text = String(v) }
+  const values = (x: SpanNode) => now.slice(x.lo - 1, x.hi)
   if (what === 'Build') {
     step(0, `Cut the ${n} numbers into blocks of ${size}, because the square root of ${n} is ${Number.isInteger(Math.sqrt(n)) ? size : `about ${Math.sqrt(n).toFixed(1)}`}. Each block gets its own sum.`)
     for (const x of boxes) {

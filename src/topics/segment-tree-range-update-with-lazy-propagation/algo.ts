@@ -1,12 +1,13 @@
 import type { Topic } from '../../engine/types.ts'
 import { parseNumbers } from '../../engine/parse.ts'
 import { numbers, pickInt } from '../../engine/random.ts'
-import { among, drawRanges, places, type RangeBox, type Ranges } from '../../engine/ranges.ts'
+import { among, drawRanges, places, type Ranges } from '../../engine/ranges.ts'
 import { plural, recorder } from '../../engine/record.ts'
+import type { SpanNode } from '../../engine/spantree.ts'
 
 /** Adds a number to a whole range, and then asks for the sum of another one. Places count from 1. */
 export interface Lazy { list: number[]; add: [from: number, to: number, more: number]; ask: [from: number, to: number] }
-interface Node extends RangeBox { sum: number; wait: number }
+interface Node extends SpanNode { sum: number; wait: number }
 
 function run({ list, add: [from, to, more], ask: [a, b] }: Lazy) {
   const nodes: Node[] = []
@@ -21,7 +22,7 @@ function run({ list, add: [from, to, more], ask: [a, b] }: Lazy) {
   plan(1, list.length, 0)
   const rows = Math.max(...nodes.map(x => x.row)) + 1
   let want: Ranges['want'] = [from, to]
-  const { step, counts, frames } = recorder(['Boxes visited', 'Handed down'], (): Ranges => ({
+  const { step, counts, frames } = recorder(['Nodes visited', 'Handed down'], (): Ranges => ({
     boxes: nodes.map(x => ({ lo: x.lo, hi: x.hi, row: x.row, text: String(x.sum), tone: x.tone, tag: x.wait ? `+${x.wait}` : undefined })), rows, want,
     list: list.map((_, i) => {
       const late = nodes.some(x => x.wait && x.lo <= i + 1 && i + 1 <= x.hi)
@@ -48,13 +49,13 @@ function run({ list, add: [from, to, more], ask: [a, b] }: Lazy) {
   step(0, `Add ${more} to each of places ${from} to ${to}. The tree of sums is already built. We do not want to touch every single number.`)
   const add = (x: Node) => {
     if (x.hi < from || to < x.lo) return
-    counts['Boxes visited']++
+    counts['Nodes visited']++
     if (from <= x.lo && x.hi <= to) {
       const size = x.hi - x.lo + 1
       const old = x.sum
       give(x, more)
       x.tone = 'done'
-      step(2, `${places(x.lo, x.hi)}: completely inside. ${size > 1 ? `${size} numbers grow by ${more}, so the sum is ${old} + ${size} × ${more} = ${x.sum}. Pin a note +${more} to the box, and stop here.` : `${old} + ${more} = ${x.sum}.`}`)
+      step(2, `${places(x.lo, x.hi)}: completely inside. ${size > 1 ? `${size} numbers grow by ${more}, so the sum is ${old} + ${size} × ${more} = ${x.sum}. Pin a note +${more} to the node, and stop here.` : `${old} + ${more} = ${x.sum}.`}`)
       return
     }
     x.tone = 'look'
@@ -75,7 +76,7 @@ function run({ list, add: [from, to, more], ask: [a, b] }: Lazy) {
   let total = 0
   const ask = (x: Node) => {
     if (x.hi < a || b < x.lo) return
-    counts['Boxes visited']++
+    counts['Nodes visited']++
     if (a <= x.lo && x.hi <= b) {
       total += x.sum
       x.tone = 'done'
@@ -83,7 +84,7 @@ function run({ list, add: [from, to, more], ask: [a, b] }: Lazy) {
       return
     }
     x.tone = 'look'
-    step(12, `${places(x.lo, x.hi)}: only partly inside. ${x.wait ? 'But there is a note on this box.' : 'Ask the halves that touch the range.'}`)
+    step(12, `${places(x.lo, x.hi)}: only partly inside. ${x.wait ? 'But there is a note on this node.' : 'Ask the halves that touch the range.'}`)
     push(x)
     x.tone = 'focus'
     halves(x).forEach(ask)
@@ -121,23 +122,23 @@ const topic: Topic<Lazy, Ranges> = {
   start: { list: [5, 8, 6, 3, 2, 7, 2, 6], add: [1, 6, 3], ask: [3, 3] },
   legend: [['look', 'Being read'], ['move', 'Written, or a note'], ['done', 'Used'], ['dim', 'Not up to date']],
   pseudo: [
-    'add(box, from, to, more)',
-    '  if box is outside, return',
+    'add(node, from, to, more)',
+    '  if node is outside, return',
     '  if inside: sum += size * more, pin a note',
-    '  else push(box)',
+    '  else push(node)',
     '    add(both halves, from, to, more)',
     '    sum = left half + right half',
-    'push(box)',
+    'push(node)',
     '  // hand the note down one level',
     '  add the note to both halves, remove it',
-    'ask(box, from, to)',
-    '  if box is outside, return 0',
-    '  if box is inside, return its sum',
-    '  push(box)',
+    'ask(node, from, to)',
+    '  if node is outside, return 0',
+    '  if node is inside, return its sum',
+    '  push(node)',
     '  return ask(left half) + ask(right half)',
   ],
   tall: true,
   run,
-  draw: (s, box) => drawRanges(s, box),
+  draw: (s, box) => drawRanges(s, box, 'middle'),
 }
 export default topic

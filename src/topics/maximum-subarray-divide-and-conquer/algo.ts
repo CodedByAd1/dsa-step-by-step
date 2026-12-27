@@ -1,14 +1,14 @@
 import type { Box, Shape, Tone, Topic } from '../../engine/types.ts'
-import { drawParts, type Part } from '../../engine/bars.ts'
 import { signed } from '../../engine/boards.ts'
 import { recorder } from '../../engine/record.ts'
 import { drawSigned, type SignedBars, signedText } from '../../engine/signed.ts'
+import { drawSpanTree, HEAD, rowFor, type SpanNode } from '../../engine/spantree.ts'
 
-interface State extends SignedBars { parts: Part[] }
+interface State extends SignedBars { parts: SpanNode[] }
 interface Run { from: number; to: number; sum: number }
 
 function run(a: number[]) {
-  const parts: Part[] = []
+  const parts: SpanNode[] = []
   let [lo, hi] = [0, a.length - 1]
   let tones: Record<number, Tone> = {}
   let span: [number, number] | null = null
@@ -31,7 +31,7 @@ function run(a: number[]) {
     return { from: Math.min(start, far), to: Math.max(start, far), sum: best }
   }
   const solve = (l: number, h: number, depth: number): Run => {
-    const part: Part = { lo: l, hi: h, depth, text: '', tone: 'look' }
+    const part: SpanNode = { lo: l, hi: h, row: depth, text: '', tone: 'look' }
     parts.push(part)
     ;[lo, hi, tones] = [l, h, {}]
     const answer = (r: Run) => {
@@ -76,9 +76,9 @@ function run(a: number[]) {
 
 function draw(s: State, box: Box): Shape[] {
   const levels = Math.ceil(Math.log2(s.bars.length)) + 1
-  const row = Math.min(24, (box.h * 0.46) / levels)
-  const { shapes, x, pitch, base } = drawSigned(s, box, row * levels + 10)
-  return [...shapes, ...drawParts(s.parts, x, pitch, base + 8, row)]
+  const row = rowFor(box.h * 0.6, levels)
+  const { shapes, x, pitch, base } = drawSigned(s, box, row * levels + HEAD)
+  return [...shapes, ...drawSpanTree(s.parts, { x, pitch, top: base, row })]
 }
 
 const topic: Topic<number[], State> = {

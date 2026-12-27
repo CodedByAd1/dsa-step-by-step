@@ -18,11 +18,11 @@ function run({ puts, ask: [a, b] }: Puts) {
     walk(root)
     return out
   }
-  const { step, counts, frames } = recorder(['Boxes made', 'Boxes visited'], () => all().map((x): Pill => ({
+  const { step, counts, frames } = recorder(['Nodes made', 'Nodes visited'], () => all().map((x): Pill => ({
     id: `${x.lo}:${x.hi}`, label: `${name(x)}: ${x.sum}`, depth: x.depth, parent: x.parent && `${x.parent.lo}:${x.parent.hi}`, tone: x.tone, edge: false, end: false,
   })))
-  counts['Boxes made'] = 1
-  step(0, `There are ${SIZE} places, and all of them are 0. A full tree would need ${2 * SIZE - 1} boxes. We begin with only the top one.`)
+  counts['Nodes made'] = 1
+  step(0, `There are ${SIZE} places, and all of them are 0. A full tree would need ${2 * SIZE - 1} nodes. We begin with only the top one.`)
   for (const [at, value] of puts) {
     all().forEach(x => { x.tone = 'idle' })
     let x = root
@@ -35,22 +35,22 @@ function run({ puts, ask: [a, b] }: Puts) {
       const mid = Math.floor((x.lo + x.hi) / 2)
       const side = at <= mid ? 'left' : 'right'
       if (!x[side]) {
-        if (!made.length) step(3, `Add ${value} at place ${at}. ${old > 1 ? `The ${old} yellow boxes contain this place, so their sums grow by ${value}.` : `The top box contains this place, so its sum grows by ${value}.`} The next box is missing.`)
+        if (!made.length) step(3, `Add ${value} at place ${at}. ${old > 1 ? `The ${old} yellow nodes contain this place, so their sums grow by ${value}.` : `The top node contains this place, so its sum grows by ${value}.`} The next node is missing.`)
         x[side] = { lo: side === 'left' ? x.lo : mid + 1, hi: side === 'left' ? mid : x.hi, sum: 0, depth: x.depth + 1, tone: 'move', parent: x }
-        counts['Boxes made']++
+        counts['Nodes made']++
         made.push(name(x[side]!))
       }
       x = x[side]!
     }
-    step(5, made.length ? `Make ${made.length > 1 ? `the ${made.length} boxes` : 'the box'} on the way down to place ${at}: ${made.join(', ')}. No other box is needed.` : `Add ${value} at place ${at}. All boxes on the way are there already, so only their sums grow by ${value}.`)
+    step(5, made.length ? `Make ${made.length > 1 ? `the ${made.length} nodes` : 'the node'} on the way down to place ${at}: ${made.join(', ')}. No other node is needed.` : `Add ${value} at place ${at}. All nodes on the way are there already, so only their sums grow by ${value}.`)
   }
   all().forEach(x => { x.tone = 'idle' })
   step(6, `Now find the sum of ${among(a, b)}.`)
   let total = 0
   const ask = (x: Node | undefined, lo: number, hi: number) => {
     if (hi < a || b < lo) return
-    counts['Boxes visited']++
-    if (!x) return step(7, `${places(lo, hi)}: there is no box, so nothing was ever added here. That counts as 0.`)
+    counts['Nodes visited']++
+    if (!x) return step(7, `${places(lo, hi)}: there is no node, so nothing was ever added here. That counts as 0.`)
     if (a <= lo && hi <= b) {
       x.tone = 'done'
       total += x.sum
@@ -64,7 +64,7 @@ function run({ puts, ask: [a, b] }: Puts) {
     ask(x.right, mid + 1, hi)
   }
   ask(root, 1, SIZE)
-  step(9, `The sum of ${among(a, b)} is ${total}. The tree has only ${plural(counts['Boxes made'], 'box').replace('boxs', 'boxes')}, and a full one has ${2 * SIZE - 1}.`)
+  step(9, `The sum of ${among(a, b)} is ${total}. The tree has only ${plural(counts['Nodes made'], 'node')}, and a full one has ${2 * SIZE - 1}.`)
   return frames
 }
 
@@ -94,15 +94,15 @@ const topic: Topic<Puts, Pill[]> = {
   start: { puts: [[12, 5], [50, 8], [14, 3]], ask: [10, 40] },
   legend: [['look', 'Changed'], ['move', 'New'], ['focus', 'Partly inside'], ['done', 'Used']],
   pseudo: [
-    'add(box, place, value)',
+    'add(node, place, value)',
     '  sum = sum + value',
-    '  if the box has more than one place',
+    '  if the node has more than one place',
     '    find the half that contains place',
     '    if it is missing, make it // only now',
     '    add(that half, place, value)',
-    'ask(box, from, to)',
-    '  if box is missing or outside, return 0',
-    '  if box is inside, return its sum',
+    'ask(node, from, to)',
+    '  if node is missing or outside, return 0',
+    '  if node is inside, return its sum',
     '  return ask(left half) + ask(right half)',
   ],
   tall: true,

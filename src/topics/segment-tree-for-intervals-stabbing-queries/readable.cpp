@@ -13,15 +13,15 @@ public:
 
     vector<int> containing(int place) const {
         vector<int> found;
-        for (int box = 1, lo = 1, hi = size;;) {
-            found.insert(found.end(), names[box].begin(), names[box].end());
+        for (int node = 1, lo = 1, hi = size;;) {
+            found.insert(found.end(), names[node].begin(), names[node].end());
             if (lo == hi) return found;
             int mid = (lo + hi) / 2;
             if (place <= mid) {
-                box = 2 * box;
+                node = 2 * node;
                 hi = mid;
             } else {
-                box = 2 * box + 1;
+                node = 2 * node + 1;
                 lo = mid + 1;
             }
         }
@@ -29,17 +29,17 @@ public:
 
 private:
     int size;
-    vector<vector<int>> names;          // the intervals written into each box
+    vector<vector<int>> names;          // the intervals written into each node
 
-    void store(int box, int lo, int hi, int i, int start, int end) {
+    void store(int node, int lo, int hi, int i, int start, int end) {
         if (hi < start || end < lo) return;
-        if (start <= lo && hi <= end) {          // the box lies inside the interval
-            names[box].push_back(i);
+        if (start <= lo && hi <= end) {          // the node lies inside the interval
+            names[node].push_back(i);
             return;
         }
         int mid = (lo + hi) / 2;
-        store(2 * box, lo, mid, i, start, end);
-        store(2 * box + 1, mid + 1, hi, i, start, end);
+        store(2 * node, lo, mid, i, start, end);
+        store(2 * node + 1, mid + 1, hi, i, start, end);
     }
 };
 

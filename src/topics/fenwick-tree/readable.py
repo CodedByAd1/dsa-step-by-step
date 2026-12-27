@@ -5,7 +5,7 @@ class FenwickTree:
         self.n = len(numbers)
         self.tree = [0] + list(numbers)
         for i in range(1, self.n + 1):
-            up = i + self._last_one(i)          # the next larger box above box i
+            up = i + self._last_one(i)          # the next larger node above node i
             if up <= self.n:
                 self.tree[up] += self.tree[i]
 

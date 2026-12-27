@@ -16,34 +16,34 @@ private:
     int n;
     vector<int> least;
 
-    // The box stands for places lo to hi. Its halves are 2 * box and 2 * box + 1.
-    void build(const vector<int>& numbers, int box, int lo, int hi) {
+    // The node stands for places lo to hi. Its halves are 2 * node and 2 * node + 1.
+    void build(const vector<int>& numbers, int node, int lo, int hi) {
         if (lo == hi) {
-            least[box] = numbers[lo];
+            least[node] = numbers[lo];
             return;
         }
         int mid = (lo + hi) / 2;
-        build(numbers, 2 * box, lo, mid);
-        build(numbers, 2 * box + 1, mid + 1, hi);
-        least[box] = min(least[2 * box], least[2 * box + 1]);
+        build(numbers, 2 * node, lo, mid);
+        build(numbers, 2 * node + 1, mid + 1, hi);
+        least[node] = min(least[2 * node], least[2 * node + 1]);
     }
 
-    int query(int box, int lo, int hi, int first, int last) const {
+    int query(int node, int lo, int hi, int first, int last) const {
         if (hi < first || last < lo) return INT_MAX;             // outside
-        if (first <= lo && hi <= last) return least[box];      // completely inside
+        if (first <= lo && hi <= last) return least[node];      // completely inside
         int mid = (lo + hi) / 2;
-        return min(query(2 * box, lo, mid, first, last), query(2 * box + 1, mid + 1, hi, first, last));
+        return min(query(2 * node, lo, mid, first, last), query(2 * node + 1, mid + 1, hi, first, last));
     }
 
-    void change(int box, int lo, int hi, int place, int value) {
+    void change(int node, int lo, int hi, int place, int value) {
         if (lo == hi) {
-            least[box] = value;
+            least[node] = value;
             return;
         }
         int mid = (lo + hi) / 2;
-        if (place <= mid) change(2 * box, lo, mid, place, value);
-        else change(2 * box + 1, mid + 1, hi, place, value);
-        least[box] = min(least[2 * box], least[2 * box + 1]);
+        if (place <= mid) change(2 * node, lo, mid, place, value);
+        else change(2 * node + 1, mid + 1, hi, place, value);
+        least[node] = min(least[2 * node], least[2 * node + 1]);
     }
 };
 

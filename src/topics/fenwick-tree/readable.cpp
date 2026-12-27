@@ -8,7 +8,7 @@ public:
     FenwickTree(const vector<int>& numbers) : n(numbers.size()), tree(n + 1) {
         for (int i = 1; i <= n; i++) {
             tree[i] += numbers[i - 1];
-            int up = i + lastOne(i);                 // the next larger box above box i
+            int up = i + lastOne(i);                 // the next larger node above node i
             if (up <= n) tree[up] += tree[i];
         }
     }

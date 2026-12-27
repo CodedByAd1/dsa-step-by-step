@@ -13,52 +13,52 @@ public:
 private:
     int n;
     vector<long long> sum;
-    vector<long long> waiting;          // what the halves of a box still have to get
+    vector<long long> waiting;          // what the halves of a node still have to get
 
-    void build(const vector<int>& numbers, int box, int lo, int hi) {
+    void build(const vector<int>& numbers, int node, int lo, int hi) {
         if (lo == hi) {
-            sum[box] = numbers[lo];
+            sum[node] = numbers[lo];
             return;
         }
         int mid = (lo + hi) / 2;
-        build(numbers, 2 * box, lo, mid);
-        build(numbers, 2 * box + 1, mid + 1, hi);
-        sum[box] = sum[2 * box] + sum[2 * box + 1];
+        build(numbers, 2 * node, lo, mid);
+        build(numbers, 2 * node + 1, mid + 1, hi);
+        sum[node] = sum[2 * node] + sum[2 * node + 1];
     }
 
-    // Every place of this box grows by more. The halves will hear about it later.
-    void give(int box, int lo, int hi, long long more) {
-        sum[box] += more * (hi - lo + 1);
-        waiting[box] += more;
+    // Every place of this node grows by more. The halves will hear about it later.
+    void give(int node, int lo, int hi, long long more) {
+        sum[node] += more * (hi - lo + 1);
+        waiting[node] += more;
     }
 
-    // Hands the note of this box down to its halves.
-    void push(int box, int lo, int hi) {
+    // Hands the note of this node down to its halves.
+    void push(int node, int lo, int hi) {
         int mid = (lo + hi) / 2;
-        give(2 * box, lo, mid, waiting[box]);
-        give(2 * box + 1, mid + 1, hi, waiting[box]);
-        waiting[box] = 0;
+        give(2 * node, lo, mid, waiting[node]);
+        give(2 * node + 1, mid + 1, hi, waiting[node]);
+        waiting[node] = 0;
     }
 
-    void add(int box, int lo, int hi, int first, int last, long long more) {
+    void add(int node, int lo, int hi, int first, int last, long long more) {
         if (hi < first || last < lo) return;
         if (first <= lo && hi <= last) {
-            give(box, lo, hi, more);
+            give(node, lo, hi, more);
             return;
         }
-        push(box, lo, hi);
+        push(node, lo, hi);
         int mid = (lo + hi) / 2;
-        add(2 * box, lo, mid, first, last, more);
-        add(2 * box + 1, mid + 1, hi, first, last, more);
-        sum[box] = sum[2 * box] + sum[2 * box + 1];
+        add(2 * node, lo, mid, first, last, more);
+        add(2 * node + 1, mid + 1, hi, first, last, more);
+        sum[node] = sum[2 * node] + sum[2 * node + 1];
     }
 
-    long long query(int box, int lo, int hi, int first, int last) {
+    long long query(int node, int lo, int hi, int first, int last) {
         if (hi < first || last < lo) return 0;
-        if (first <= lo && hi <= last) return sum[box];
-        push(box, lo, hi);
+        if (first <= lo && hi <= last) return sum[node];
+        push(node, lo, hi);
         int mid = (lo + hi) / 2;
-        return query(2 * box, lo, mid, first, last) + query(2 * box + 1, mid + 1, hi, first, last);
+        return query(2 * node, lo, mid, first, last) + query(2 * node + 1, mid + 1, hi, first, last);
     }
 };
 
