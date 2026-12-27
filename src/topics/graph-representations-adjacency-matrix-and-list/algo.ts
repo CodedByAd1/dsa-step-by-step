@@ -48,7 +48,7 @@ function run(g: GraphInput) {
   now = g.edges.length
   cells = []
   entries = []
-  say(6, `Done. The matrix uses ${n * n} cells, however few edges there are. The lists hold ${plural(counts['List entries'], 'entry').replace('entrys', 'entries')}, ${g.directed ? 'one' : 'two'} for each edge. To ask “is there an edge from ${ids[0]} to ${ids[1]}?”, the matrix needs one look. The list of ${ids[0]} has to be searched.`)
+  say(6, `Done. The matrix uses ${n * n} cells and the lists hold ${plural(counts['List entries'], 'entry').replace('entrys', 'entries')}, ${g.directed ? 'one' : 'two'} for each edge. To ask “is there an edge from ${ids[0]} to ${ids[1]}?”, the matrix needs one look, but the list must be searched.`)
   return frames.map((f, i) => ({ ...f, state: { ...f.state, ...extra[i] } }))
 }
 

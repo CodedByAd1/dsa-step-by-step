@@ -46,7 +46,7 @@ export default async function Page({ params }: Props) {
   return (
     <article className="wrap page">
       <header className="title">
-        <h1>{info.name}</h1>
+        <h1 className={info.name.length > 43 ? 'long' : undefined}>{info.name}</h1>
         <p className="lead">{about.idea}</p>
       </header>
       <Suspense><Player slug={slug} /></Suspense>

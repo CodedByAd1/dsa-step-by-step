@@ -7,7 +7,7 @@ const topic: Topic<GraphInput, Net> = {
   ...flowTopic,
   slug: 'maximum-flow-edmonds-karp',
   title: 'Edmonds-Karp',
-  legend: [['look', 'Reached by the search'], ['move', 'Waiting in the queue'], ['done', 'Path from source to sink'], ['focus', 'Here now, or edge with flow'], ['soft', 'Full edge']],
+  legend: [['look', 'Reached'], ['move', 'In the queue'], ['done', 'Path to the sink'], ['focus', 'Here now, or edge with flow'], ['soft', 'Full edge']],
   pseudo: [
     'edmondsKarp(graph, source, sink)',
     '  flow of every edge = 0',

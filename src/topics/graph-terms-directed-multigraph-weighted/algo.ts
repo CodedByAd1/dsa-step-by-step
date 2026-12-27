@@ -50,7 +50,7 @@ function run(g: GraphInput) {
   show([s, ...mine.map(e => e.to)], mine.map(e => e.i))
   step(2, mine.length ? `${names(mine.map(e => e.to))} ${mine.length === 1 ? 'is the only neighbour' : 'are the neighbours'} of ${s}, because an edge joins them to ${s}.` : `${s} has no neighbours. No edge touches it, so it is an isolated node.`)
   tags = id => String(degree(id))
-  step(3, `The degree of a node is the number of its edges. ${s} has degree ${degree(s)}. The numbers next to the nodes show every degree. Together they make ${2 * g.edges.length}, which is twice the ${plural(g.edges.length, 'edge')}, because each edge has two ends.`)
+  step(3, `The degree of a node is the number of its edges. ${s} has degree ${degree(s)}. All the degrees together make ${2 * g.edges.length}, twice the ${plural(g.edges.length, 'edge')}, because each edge has two ends.`)
   tags = () => ''
 
   // The way to the node that is most steps away.
@@ -79,14 +79,14 @@ function run(g: GraphInput) {
   directed = true
   const out = g.edges.flatMap((e, i) => (e[0] === s ? [i] : []))
   const into = g.edges.flatMap((e, i) => (e[1] === s ? [i] : []))
-  step(8, `In a directed graph each edge is an arrow and works in one direction only. Here you can go from ${g.edges[0][0]} to ${g.edges[0][1]}, but not back along the same edge. One-way streets and web links are like this.`)
+  step(8, `In a directed graph each edge is an arrow, like a one-way street. Here you can go from ${g.edges[0][0]} to ${g.edges[0][1]}, but not back along the same edge.`)
   show([s], [...out, ...into])
   step(9, `Now each node has two degrees. ${plural(out.length, 'arrow')} ${out.length === 1 ? 'leaves' : 'leave'} ${s}, so its out-degree is ${out.length}. ${plural(into.length, 'arrow')} ${into.length === 1 ? 'points' : 'point'} at it, so its in-degree is ${into.length}.`)
   directed = false
   const [a, b] = g.edges[0]
   more = [{ a, b, tone: 'move' }]
   show([a, b], [0])
-  step(10, `If two nodes may be joined by more than one edge, the graph is a multigraph. ${a} and ${b} now have two edges, like two bus lines between the same two stops. A graph with neither double edges nor loops is called simple.`)
+  step(10, `If two nodes may share more than one edge, the graph is a multigraph. ${a} and ${b} now share two. A graph without double edges and loops is called simple.`)
   more = [{ a: s, b: s, tone: 'move' }]
   show([s])
   step(11, `An edge from a node to itself is a loop, such as this one at ${s}. It adds 2 to the degree of ${s}, because both of its ends are there.`)

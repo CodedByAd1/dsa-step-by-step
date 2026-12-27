@@ -59,6 +59,6 @@ const topic: Topic<number[], BarsState> = {
   run,
   draw: drawBars,
   tap: input => input.slice(),
-  tapHint: 'Tap the picture to sort the same numbers with new random pivots.',
+  tapHint: 'Tap the picture for new pivots.',
 }
 export default topic

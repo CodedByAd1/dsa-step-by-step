@@ -1,7 +1,7 @@
 import type { About } from '../../engine/types.ts'
 
 export const about: About = {
-  idea: 'In a binary tree, every node has at most two children. Learn the words for its parts and its special shapes.',
+  idea: 'Every node has at most two children. Learn the words for its parts and shapes.',
   picture: 'A family tree drawn upside down. One person is at the top, lines lead down to the children, and the people at the bottom have no children yet.',
   how: [
     'The root is the node at the top. It has no parent. A leaf is a node with no children.',

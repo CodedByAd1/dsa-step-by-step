@@ -46,7 +46,7 @@ function run(g: GraphInput) {
       step(4, `Phase ${phase}. ${free.length ? `From ${names(free)} no way leads to a free number.` : 'No letter is free any more.'} So there are ${plural(pairs().length, 'pair')}, and more are not possible.`)
       return frames
     }
-    step(3, `Phase ${phase}. Search from all free letters at once: ${names(free)}. The numbers show the steps. ${last === 1 ? 'A free number is only 1 step away.' : `The nearest free number is ${last} steps away. Going down we may use any edge, going up only a green one.`}`)
+    step(3, `Phase ${phase}. Search from all free letters at once: ${names(free)}. ${last === 1 ? 'A free number is only 1 step away.' : `The nearest free number is ${last} steps away. Go down along any edge, but up only along a green one.`}`)
     const go = (a: string): string[] | null => {
       used.add(a)
       for (const { to: b } of adj.get(a)!) {

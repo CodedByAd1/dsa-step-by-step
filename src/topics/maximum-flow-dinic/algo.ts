@@ -31,7 +31,7 @@ function run(g: GraphInput) {
       if (!level.has(m.to)) level.set(m.to, level.get(u)! + 1)
     }
     if (!level.has(t)) break
-    step(3, `Phase ${phase}. Number each node with its fewest steps from ${s}, using only edges with free space. ${t} is on level ${level.get(t)}. A path may only go up by one level at each step, along the yellow edges.`)
+    step(3, `Phase ${phase}. Number each node with its fewest steps from ${s} along edges with free space. ${t} is on level ${level.get(t)}. Each step of a path must go up one level, on a yellow edge.`)
     const go = (u: string): boolean => {
       if (u === t) return true
       for (const m of moves(u)) {
@@ -66,7 +66,7 @@ const topic: Topic<GraphInput, Net> = {
   ...flowTopic,
   slug: 'maximum-flow-dinic',
   title: 'Dinic’s algorithm',
-  legend: [['look', 'Has a level, or goes up one level'], ['focus', 'On the way'], ['done', 'Path from source to sink'], ['red', 'Dead end in this phase'], ['soft', 'Full edge']],
+  legend: [['look', 'Level, or one level up'], ['focus', 'On the way'], ['done', 'Path to the sink'], ['red', 'Dead end'], ['soft', 'Full edge']],
   pseudo: [
     'dinic(graph, source, sink)',
     '  flow of every edge = 0',

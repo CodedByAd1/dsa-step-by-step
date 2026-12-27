@@ -1,7 +1,7 @@
 import type { About } from '../../engine/types.ts'
 
 export const about: About = {
-  idea: 'A traversal visits every node of a tree exactly once. There are four common orders, and each one is useful for something else.',
+  idea: 'Visit every node exactly once. Each of the four orders has its own use.',
   picture: 'Walk around the outside of the tree with your left hand on it. You pass every node on its left, from below and on its right. Preorder writes a name on the first pass, inorder on the second and postorder on the last.',
   how: [
     'Preorder writes the node first, then its left side, then its right side.',

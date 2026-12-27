@@ -1,7 +1,7 @@
 import type { About } from '../../engine/types.ts'
 
 export const about: About = {
-  idea: 'A computer cannot look at a drawing. It stores a graph as a table of all pairs, or as a list of neighbours for each node.',
+  idea: 'Store a graph as a table of all pairs, or as a list of neighbours for each node.',
   picture: 'The matrix is like the distance table at the back of a road atlas: one row and one column for every city. The list is like a phone book: for every person, only the numbers they really call.',
   how: [
     'Matrix: make a table with a row and a column for every node, and fill it with 0.',

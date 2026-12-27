@@ -1,7 +1,7 @@
 import type { About } from '../../engine/types.ts'
 
 export const about: About = {
-  idea: 'The same binary tree can be stored in two ways: in an array, where the place of a node shows who its children are, or as nodes that hold links to their children.',
+  idea: 'Store a tree in an array, or as nodes that hold links to their children.',
   picture: 'Seats in a cinema against a treasure hunt. With numbered seats you can work out where to go. In a treasure hunt, each place holds a note that says where the next one is.',
   how: [
     'In the array, the root is at place 0. The children of the node at place i are at places 2i + 1 and 2i + 2.',
