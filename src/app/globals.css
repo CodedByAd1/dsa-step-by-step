@@ -5,17 +5,18 @@
   --paper: #e8f0f6;
   --sheet: #ffffff;
   --ink: #06263b; --on-ink: var(--sheet);
-  --soft: #4a6376;
-  --line: #bccedb;
+  --soft: #33495a;
+  --line: #6f90a6;
   --link: #075c94;
-  --idle: #a9c5d9;
-  --dim: #dbe6ee;
-  --look: #ffd60a;
+  /* The pale colours have an outline, so that they can still be seen on a projector in daylight. */
+  --idle: #74abd0; --edge-idle: #1f5c85;
+  --dim: #bccfdc; --edge-dim: #55778e;
+  --look: #ffd60a; --edge-look: #8a6d00;
   --move: #d90a62;
   --focus: #1b45d1;
   --done: #15784a;
   --on-idle: #06263b;
-  --on-dim: #4a6376;
+  --on-dim: #06263b;
   --on-look: #06263b;
   --on-move: #ffffff;
   --on-focus: #ffffff;
@@ -38,17 +39,17 @@
   --paper: #052f4a;
   --sheet: #032136;
   --ink: #eaf4fb; --on-ink: var(--sheet);
-  --soft: #9fbdd1;
-  --line: #235272;
+  --soft: #c3d9e8;
+  --line: #6d9dbb;
   --link: #7cc9f2;
-  --idle: #5587a8;
-  --dim: #17415d;
-  --look: #ffde2e;
+  --idle: #477a9d; --edge-idle: #cfe8f6;
+  --dim: #2c5b7a; --edge-dim: #8fbad6;
+  --look: #ffde2e; --edge-look: #ffde2e;
   --move: #ff67a4;
   --focus: #86a5ff;
   --done: #45cf90;
   --on-idle: #ffffff;
-  --on-dim: #9fbdd1;
+  --on-dim: #ffffff;
   --on-look: #06263b;
   --on-move: #06263b;
   --on-focus: #06263b;
@@ -111,7 +112,7 @@ input[type='range'] { accent-color: var(--focus); width: 100%; height: 28px; mar
 [data-theme='dark'] .brand img { background: #fff; }
 
 /* Home */
-.skyline { --sheet: #053c5e; --paper: #053c5e; --dim: #1c5478; --line: #2f6a90; background: var(--navy, #053c5e); color: var(--ink); padding-top: clamp(1.75rem, 5vw, 3.5rem); }
+.skyline { --sheet: #053c5e; --paper: #053c5e; --dim: #2a668d; background: var(--navy, #053c5e); color: var(--ink); padding-top: clamp(1.75rem, 5vw, 3.5rem); }
 .skyline h1 { font-size: clamp(2.2rem, 1.2rem + 4.6vw, 4.4rem); max-width: 15ch; }
 .skyline .lead { color: #c5dcea; margin-top: 0.8rem; max-width: 52ch; }
 .live { margin-top: 1.4rem; min-height: 3.2em; }
@@ -158,8 +159,8 @@ input[type='range'] { accent-color: var(--focus); width: 100%; height: 28px; mar
 .stage { position: relative; background: var(--sheet); border-radius: 10px; height: clamp(255px, 100vh - 398px, 540px); font-family: var(--lettering); overflow: hidden; }
 .stage canvas { display: block; width: 100%; height: 100%; }
 .tappable canvas { cursor: pointer; }
-.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin: 0.4rem 0 0; padding: 0; font-size: 0.95rem; color: var(--soft); }
-.legend i { display: inline-block; width: 0.85em; height: 0.85em; border-radius: 3px; margin-right: 0.4em; vertical-align: -0.08em; }
+.legend { --edge-sheet: var(--line); --edge-black: var(--line); list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin: 0.4rem 0 0; padding: 0; font-size: 0.95rem; color: var(--soft); }
+.legend i { display: inline-block; width: 0.85em; height: 0.85em; border-radius: 3px; margin-right: 0.4em; vertical-align: -0.08em; border: 1.5px solid; }
 /* Says what happens now, so it has the yellow of the current line of the pseudocode, only softer, and the same in both themes. Two lines always fit. */
 .note { background: #fff6cc; color: var(--on-look); box-shadow: inset 0 0 0 1.5px #e8c400; border-radius: 10px; font-size: 1.2rem; font-weight: 600; line-height: 1.35; min-height: 3.1em; max-width: none; display: flex; align-items: center; margin-bottom: 0.4rem; padding: 0.2em 0.9rem; }
 .contender .note { font-size: 1.05rem; margin-block: 0.5rem 0; }

@@ -59,7 +59,7 @@ export function Player({ slug }: { slug: string }) {
           {slug === 'k-d-tree' && input.dims === 3 && <Cube state={state} />}
         </Stage>
         <ul className="legend">
-          {topic.legend.map(([tone, text]) => <li key={tone}><i style={{ background: `var(--${tone})` }} />{text}</li>)}
+          {topic.legend.map(([tone, text]) => <li key={tone}><i style={{ background: `var(--${tone})`, borderColor: `var(--edge-${tone}, var(--${tone}))` }} />{text}</li>)}
         </ul>
         <div className="dock">
           <Controls play={play} />

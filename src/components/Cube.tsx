@@ -38,7 +38,8 @@ function createView(host: HTMLElement) {
     return made.get(key) as T
   }
   const css = (name: string) => getComputedStyle(host).getPropertyValue(`--${name}`).trim()
-  const solid = (t: Tone) => keep(`solid ${t}`, () => new MeshLambertMaterial({ color: new Color(css(t)) }))
+  // The points are too small for an outline, so the pale ones take the colour of the outline.
+  const solid = (t: Tone) => keep(`solid ${t}`, () => new MeshLambertMaterial({ color: new Color(css(t === 'idle' || t === 'dim' ? `edge-${t}` : t)) }))
   const glass = (t: Tone, opacity: number) => keep(`glass ${t} ${opacity}`, () => new MeshLambertMaterial({ color: new Color(css(t)), transparent: true, opacity, depthWrite: false }))
   const wire = (t: Tone) => keep(`wire ${t}`, () => new LineBasicMaterial({ color: new Color(css(t)) }))
   const letter = (text: string) => keep(`letter ${text}`, () => {

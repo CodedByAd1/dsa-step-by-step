@@ -135,7 +135,7 @@ export function drawGrid(g: Grid, a: Area): Shape[] {
     const mark = c.mark && w >= 30 && beside > 9
     const aside = mark && c.text.length * size * 0.6 > w - 28
     const ink: Tone = c.tone === 'focus' || c.tone === 'done' || c.tone === 'move' ? 'sheet' : 'ink'
-    out.push({ id: `g:${r},${k}`, kind: 'box', ...p, w: w - 2, h: h - 2, r: 4, tone: c.open ? 'line' : c.tone ?? 'dim', hollow: c.open, width: 1, text: aside ? '' : c.text, size })
+    out.push({ id: `g:${r},${k}`, kind: 'box', ...p, w: w - 2, h: h - 2, r: 4, tone: c.open ? 'line' : c.tone ?? 'dim', hollow: c.open, width: 1.5, text: aside ? '' : c.text, size })
     if (aside) out.push({ id: `gt:${r},${k}`, kind: 'text', x: p.x + 6, y: p.y, tone: ink, text: c.text, size: beside })
     if (mark) out.push({ id: `gm:${r},${k}`, kind: 'text', x: p.x - w / 2 + 8, y: p.y - h * 0.24, tone: ink, text: c.mark, size: Math.min(11, h * 0.36) })
   }))

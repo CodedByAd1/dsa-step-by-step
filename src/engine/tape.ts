@@ -55,7 +55,7 @@ export function drawTape(s: Tape, box: Box): Shape[] {
       const own = wide(text, u)
       out.push({
         id: `c:${k}:${i}`, kind: 'box', x: left + at[i].x, y: y + TITLE + (at[i].line + 0.5) * h, w: own - 3, h: h - 3, r: 5,
-        tone: c ? c.tone ?? 'idle' : 'line', hollow: !c, width: 1, text: shown, size: Math.min(18, u * 0.58, (own - 4) / Math.max(1, shown.length * 0.55)),
+        tone: c ? c.tone ?? 'idle' : 'line', hollow: !c, width: 1.5, text: shown, size: Math.min(18, u * 0.58, (own - 4) / Math.max(1, shown.length * 0.55)),
       })
     })
     y += TITLE + lines * h + 7

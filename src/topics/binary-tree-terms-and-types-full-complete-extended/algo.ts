@@ -102,7 +102,7 @@ function draw(s: State, box: Box): Shape[] {
     ...drawTree(s.nodes, { x: 8, y: -10, w: box.w - 16, h: box.h - 26 }),
     ...names.flatMap((name, i): Shape[] => [
       { id: `name:${name}`, kind: 'text', x: x(i), y: box.h - 10, tone: 'soft', text: name, size: 11.5 },
-      { id: `fact:${name}`, kind: 'text', x: x(i), y: box.h - 27, tone: known.get(name) === 'no' ? 'move' : 'ink', text: known.get(name) ?? '?', size: 16, alpha: known.has(name) ? 1 : 0.35 },
+      { id: `fact:${name}`, kind: 'text', x: x(i), y: box.h - 27, tone: known.get(name) === 'no' ? 'move' : 'ink', text: known.get(name) ?? '?', size: 16, alpha: known.has(name) ? 1 : 0.7 },
     ]),
   ]
 }

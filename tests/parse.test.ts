@@ -8,7 +8,7 @@ import { pseudoOf, shorten } from '../src/engine/record.ts'
 import { groups, ready, topics } from '../src/data/registry.ts'
 import { parsePolynomial } from '../src/topics/polynomial-addition-with-linked-lists/algo.ts'
 import type { Topic } from '../src/engine/types.ts'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 test('typed numbers', () => {
   assert.deepEqual(parseNumbers(' 4, 17 8;99\n1 ', 2, 20), [4, 17, 8, 99, 1])
@@ -95,5 +95,20 @@ test('every topic marked ready exists, with its text and code', () => {
   for (const slug of [...ready, ...groups.flatMap(g => g.slugs)]) {
     assert.ok(topics.some(t => t.slug === slug), slug)
     for (const file of ['algo.ts', 'about.ts', 'readable.py', 'readable.cpp']) assert.ok(existsSync(new URL(`../src/topics/${slug}/${file}`, import.meta.url)), `${slug}/${file}`)
+  }
+})
+
+test('every colour in the pictures is strong enough for a projector', () => {
+  const css = readFileSync(new URL('../src/app/globals.css', import.meta.url), 'utf8')
+  const light = (hex: string) => toRgb(hex).reduce((sum, c, i) => sum + [0.2126, 0.7152, 0.0722][i] * (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4), 0)
+  const contrast = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05)
+  for (const theme of ['light', 'dark']) {
+    const block = css.slice(css.indexOf(`[data-theme='${theme}'] {`)).split('}')[0]
+    const c = Object.fromEntries([...block.matchAll(/--([\w-]+): (#\w+)/g)].map(m => [m[1], m[2]]))
+    for (const tone of ['idle', 'dim', 'look', 'move', 'focus', 'done', 'soft', 'line']) {
+      const seen = contrast(c[`edge-${tone}`] ?? c[tone], c.sheet)
+      assert.ok(seen >= 3, `${theme}: the edge of ${tone} has a contrast of only ${seen.toFixed(2)}`)
+      if (tone !== 'line') assert.ok(contrast(c[tone], c[`on-${tone}`]) >= 4.5, `${theme}: a number on ${tone} has a contrast of only ${contrast(c[tone], c[`on-${tone}`]).toFixed(2)}`)
+    }
   }
 })

@@ -73,7 +73,7 @@ export function drawBoards({ ways }: Boards, box: Box, a: Area = { x: 0, y: 0, .
       const size = Math.min(15, h * 0.64, (w - 3) / Math.max(1.3, longest * 0.58))
       b.cells.forEach((row, r) => row.forEach((c, k) => out.push({
         id: `${b.id}:${r},${b.keys?.[k] ?? k}`, kind: 'box', x: left + (k + 0.5) * w, y: top + (r + 0.5) * h, w: w - 2, h: h - 2, r: 4,
-        tone: c.open ? 'line' : c.tone ?? 'dim', hollow: c.open, width: 1, text: c.text, size,
+        tone: c.open ? 'line' : c.tone ?? 'dim', hollow: c.open, width: 1.5, text: c.text, size,
       })))
       x = left + cols * w
     })

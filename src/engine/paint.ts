@@ -2,7 +2,7 @@ import type { Shape, Tone } from './types.ts'
 
 type Rgb = [number, number, number]
 type Num = 'x' | 'y' | 'x2' | 'y2' | 'w' | 'h' | 'r' | 'size' | 'width' | 'alpha'
-type Live = Shape & Record<Num, number> & { fill: Rgb; ink: Rgb }
+type Live = Shape & Record<Num, number> & { fill: Rgb; ink: Rgb; edge: Rgb }
 
 const NUMS: Num[] = ['x', 'y', 'x2', 'y2', 'w', 'h', 'r', 'size', 'width', 'alpha']
 const TONES: Tone[] = ['idle', 'dim', 'look', 'move', 'focus', 'done', 'ink', 'soft', 'line', 'sheet', 'red', 'black']
@@ -23,6 +23,8 @@ export function arrowhead(s: { x: number; y: number; x2?: number; y2?: number; w
   const half = size * 0.55
   return { tip: [s.x2!, s.y2!], left: [back[0] - uy * half, back[1] + ux * half], right: [back[0] + uy * half, back[1] - ux * half], stop: back }
 }
+/** Areas and very small shapes have no outline. It would cover them. */
+export const outlined = (s: Shape) => (s.kind === 'dot' ? 2 * s.r! : s.kind === 'box' ? Math.min(s.w!, s.h!) : 0) > 3 && !s.hollow
 const css = (c: Rgb) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`
 const ease = (p: number) => 1 - (1 - p) ** 3
 
@@ -32,7 +34,7 @@ const ease = (p: number) => 1 - (1 - p) ** 3
  */
 export function createPainter(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')!
-  let palette = {} as Record<Tone, { fill: Rgb; ink: Rgb }>
+  let palette = {} as Record<Tone, { fill: Rgb; ink: Rgb; edge: Rgb }>
   let sheet = '#fff'
   let family = 'sans-serif'
   let latest: Shape[] = []
@@ -43,7 +45,9 @@ export function createPainter(canvas: HTMLCanvasElement) {
   function readTheme() {
     const s = getComputedStyle(canvas)
     for (const t of TONES) {
-      palette[t] = { fill: toRgb(s.getPropertyValue(`--${t}`)), ink: toRgb(s.getPropertyValue(`--on-${t}`) || s.getPropertyValue('--ink')) }
+      const fill = s.getPropertyValue(`--${t}`)
+      // Pale colours have an outline, so that they can be seen on a projector in daylight.
+      palette[t] = { fill: toRgb(fill), edge: toRgb(s.getPropertyValue(`--edge-${t}`) || fill), ink: toRgb(s.getPropertyValue(`--on-${t}`) || s.getPropertyValue('--ink')) }
     }
     sheet = s.getPropertyValue('--sheet')
     family = s.fontFamily
@@ -54,11 +58,25 @@ export function createPainter(canvas: HTMLCanvasElement) {
     ...s,
     fill: palette[s.tone].fill,
     ink: palette[s.tone].ink,
+    edge: palette[s.tone].edge,
   })
 
   function setFont(size: number) {
     const next = `600 ${Math.round(size * 2) / 2}px ${family}`
     if (next !== font) ctx.font = font = next // changing the font is slow, so only do it when needed
+  }
+
+  /** A pale line is drawn on top of a slightly wider one, which gives it an outline. */
+  function stroke(s: Live, fill: string, edge: string) {
+    ctx.setLineDash(s.dash ? [6, 5] : [])
+    if (edge !== fill) {
+      ctx.lineWidth = s.width + 2
+      ctx.strokeStyle = edge
+      ctx.stroke()
+    }
+    ctx.lineWidth = s.width
+    ctx.strokeStyle = fill
+    ctx.stroke()
   }
 
   function paint() {
@@ -73,23 +91,28 @@ export function createPainter(canvas: HTMLCanvasElement) {
         ctx.clip()
       }
       const fill = css(s.fill)
+      const edge = css(s.edge)
       if (s.kind === 'line') {
         const head = s.arrow && arrowhead(s)
         const [endX, endY] = head ? head.stop : [s.x2, s.y2]
         ctx.beginPath()
         ctx.moveTo(s.x, s.y)
         ctx.lineTo(endX, endY)
-        ctx.lineWidth = s.width
-        ctx.strokeStyle = fill
-        ctx.setLineDash(s.dash ? [6, 5] : [])
-        ctx.stroke()
+        stroke(s, fill, edge)
         if (head) {
           ctx.beginPath()
           ctx.moveTo(head.tip[0], head.tip[1])
           ctx.lineTo(head.left[0], head.left[1])
           ctx.lineTo(head.right[0], head.right[1])
+          ctx.closePath()
           ctx.fillStyle = fill
           ctx.fill()
+          if (edge !== fill) {
+            ctx.lineWidth = 1
+            ctx.strokeStyle = edge
+            ctx.setLineDash([])
+            ctx.stroke()
+          }
         }
       } else if (s.kind !== 'text') {
         ctx.beginPath()
@@ -98,14 +121,16 @@ export function createPainter(canvas: HTMLCanvasElement) {
           s.corners!.forEach(([x, y]) => ctx.lineTo(x, y))
           ctx.closePath()
         } else ctx.roundRect(s.x - s.w / 2, s.y - s.h / 2, s.w, s.h, s.r)
-        if (s.hollow) {
-          ctx.lineWidth = s.width
-          ctx.strokeStyle = fill
-          ctx.setLineDash(s.dash ? [6, 5] : [])
-          ctx.stroke()
-        } else {
+        if (s.hollow) stroke(s, fill, edge)
+        else {
           ctx.fillStyle = fill
           ctx.fill()
+          if (edge !== fill && outlined(s)) {
+            ctx.lineWidth = 1.5
+            ctx.strokeStyle = edge
+            ctx.setLineDash([])
+            ctx.stroke()
+          }
         }
       }
       if (s.text) {
@@ -136,7 +161,7 @@ export function createPainter(canvas: HTMLCanvasElement) {
     const ids = new Set(next.map(s => s.id))
     const pairs = target.map(to => {
       const from = before.get(to.id) ?? { ...to, alpha: 0 }
-      return { from: { ...from }, to, now: { ...to, fill: [...to.fill] as Rgb, ink: [...to.ink] as Rgb } }
+      return { from: { ...from }, to, now: { ...to, fill: [...to.fill] as Rgb, ink: [...to.ink] as Rgb, edge: [...to.edge] as Rgb } }
     })
     const leaving = live.filter(s => !ids.has(s.id)).map(s => ({ from: s, to: { ...s, alpha: 0 }, now: { ...s } }))
     const all = [...leaving, ...pairs]
@@ -150,6 +175,7 @@ export function createPainter(canvas: HTMLCanvasElement) {
         for (let c = 0; c < 3; c++) {
           now.fill[c] = from.fill[c] + (to.fill[c] - from.fill[c]) * e
           now.ink[c] = from.ink[c] + (to.ink[c] - from.ink[c]) * e
+          now.edge[c] = from.edge[c] + (to.edge[c] - from.edge[c]) * e
         }
       }
       paint()

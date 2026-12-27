@@ -53,8 +53,8 @@ function draw(s: RadixState, box: Box): Shape[] {
     if (s.digit < 0 || !p.id.startsWith('v:') || p.text!.length < 2) return [p]
     const side = p.size! * 0.28
     return [
-      { ...p, x: p.x - side, text: p.text![0], tone: s.digit ? 'ink' : 'soft', alpha: s.digit ? 1 : 0.55 },
-      { ...p, id: `o${p.id}`, x: p.x + side, text: p.text![1], tone: s.digit ? 'soft' : 'ink', alpha: s.digit ? 0.55 : 1 },
+      { ...p, x: p.x - side, text: p.text![0], tone: s.digit ? 'ink' : 'soft', alpha: s.digit ? 1 : 0.75 },
+      { ...p, id: `o${p.id}`, x: p.x + side, text: p.text![1], tone: s.digit ? 'soft' : 'ink', alpha: s.digit ? 0.75 : 1 },
     ]
   })
 }
