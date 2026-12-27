@@ -44,7 +44,7 @@ function Pair({ group }: { group: typeof groups[number] }) {
   const runs = useMemo(() => pair.map(t => t.run(input)), [pair[0], pair[1], input])
   // Only operations that both sides know.
   const [{ ops }, other] = pair
-  const left = ops ? { ...pair[0], ops: { ...ops, actions: ops.actions.filter(a => other.ops!.actions.some(b => b.op === a.op)) } } : pair[0]
+  const left = group.graph ? { ...pair[0], graph: group.graph } : ops ? { ...pair[0], ops: { ...ops, actions: ops.actions.filter(a => other.ops!.actions.some(b => b.op === a.op)) } } : pair[0]
   const play = usePlayback(Math.max(...runs.map(r => r.length)))
   const most: Record<string, number> = {}
   for (const run of runs) for (const [k, n] of Object.entries(run.at(-1)!.counts)) most[k] = Math.max(most[k] ?? 1, n)

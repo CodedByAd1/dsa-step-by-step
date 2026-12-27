@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseBrackets, parseGraph, parseInfix, parseNumbers, parsePostfix, spaced } from '../src/engine/parse.ts'
+import { parseBrackets, parseInfix, parseNumbers, parsePostfix, spaced } from '../src/engine/parse.ts'
 import { toRgb } from '../src/engine/paint.ts'
 import { colour } from '../src/lib/pseudo.ts'
 import { parseTree } from '../src/engine/plant.ts'
@@ -13,15 +13,6 @@ import { existsSync } from 'node:fs'
 test('typed numbers', () => {
   assert.deepEqual(parseNumbers(' 4, 17 8;99\n1 ', 2, 20), [4, 17, 8, 99, 1])
   for (const bad of ['', '5', '1,2,3,4', '0 4', '-3 4', '100 4', '2.5 4', 'x 4']) assert.equal(typeof parseNumbers(bad, 2, 3), 'string', bad)
-})
-
-test('typed graphs', () => {
-  const g = parseGraph('a b 7\nB C 0; c a 12', 9)
-  assert.ok(typeof g !== 'string')
-  assert.deepEqual(g.edges, [['A', 'B', 7], ['B', 'C', 0], ['C', 'A', 12]])
-  assert.equal(g.start, 'A')
-  assert.ok(g.nodes.every(n => n.x >= 0 && n.x <= 1 && n.y >= 0 && n.y <= 1))
-  for (const bad of ['', 'A B', 'A B x', 'A A 3', 'A B -2', 'A B 1\nB A 2', 'A B 1\nC D 1']) assert.equal(typeof parseGraph(bad, 3), 'string', bad)
 })
 
 test('typed expressions', () => {

@@ -1,7 +1,8 @@
 'use client'
 import { type FormEvent, type ReactNode, useState, useSyncExternalStore } from 'react'
-import { type GraphInput, graph, numbers, type Order, pickInt, points, shuffle } from '../engine/random.ts'
-import { parseGraph, parseNumbers } from '../engine/parse.ts'
+import { type GraphInput, randomGraph, readGraph, writeGraph } from '../engine/graphs.ts'
+import { numbers, type Order, pickInt, points, shuffle } from '../engine/random.ts'
+import { parseNumbers } from '../engine/parse.ts'
 import type { Action, Op, OpsInput, Topic } from '../engine/types.ts'
 import type { Loop } from '../topics/cycle-detection-tortoise-and-hare/algo.ts'
 import type { KdInput } from '../topics/k-d-tree/algo.ts'
@@ -132,38 +133,57 @@ function OpsPanel({ topic, value, onChange, max, heading }: Props<OpsInput<any>>
   )
 }
 
-function EdgesInput({ value, onChange, max, heading }: Props<GraphInput>) {
-  const [text, setText] = useState(value.edges.map(e => e.join(' ')).join('\n'))
+function EdgesInput({ topic, value, onChange, min, max, heading }: Props<GraphInput>) {
+  const kind = topic.graph!
+  const [text, setText] = useState(() => writeGraph(value, kind))
   const [problem, setProblem] = useState('')
-  const make = (n: number) => {
-    const next = graph(n)
-    setText(next.edges.map(e => e.join(' ')).join('\n'))
+  const show = (next: GraphInput) => {
+    setText(writeGraph(next, kind))
     setProblem('')
     onChange(next)
   }
+  const make = (n: number) => show(randomGraph(kind, n, !!value.directed))
+  const like = kind.number ? `two nodes, then the ${kind.number}` : kind.shape === 'sides' ? 'a letter and a number' : 'two nodes'
   return (
     <>
       <div className="choose">
         {heading}
         <div className="row">
-          <label>Start from
-            <select value={value.start} onChange={e => onChange({ ...value, start: e.target.value })}>
-              {value.nodes.map(n => <option key={n.id}>{n.id}</option>)}
+          {(kind.ends ?? []).map((name, k) => {
+            const key = k ? 'end' : 'start'
+            const other = kind.ends![1] && value[k ? 'start' : 'end']
+            return (
+              <label key={name}>{name}
+                <select value={value[key]} onChange={e => onChange({ ...value, [key]: e.target.value })}>
+                  {value.nodes.filter(n => n.id !== other).map(n => <option key={n.id}>{n.id}</option>)}
+                </select>
+              </label>
+            )
+          })}
+          {kind.directed === 'choice' && <label>Edges
+            <select value={value.directed ? 'one' : 'both'} onChange={e => {
+              const directed = e.target.value === 'one'
+              // Two edges in opposite directions would become the same edge twice.
+              const edges = directed ? value.edges : value.edges.filter(([a, b], i) => !value.edges.slice(0, i).some(([p, q]) => p === b && q === a))
+              show({ ...value, directed, edges })
+            }}>
+              <option value="both">go both ways</option>
+              <option value="one">go one way</option>
             </select>
-          </label>
+          </label>}
           <button type="button" onClick={() => make(Math.min(value.nodes.length, max))}>New random graph</button>
         </div>
       </div>
       <div className="extras">
-        <Size label="Nodes" value={value.nodes.length} min={2} max={max} onChange={make} />
+        <Size label="Nodes" value={value.nodes.length} min={min} max={max} onChange={make} />
         <details>
           <summary>Type your own graph</summary>
           <form onSubmit={submit(() => {
-            const next = parseGraph(text, max)
-            setProblem(typeof next === 'string' ? next : '')
-            if (typeof next !== 'string') onChange(next)
+            const next = readGraph(text, max, kind, value)
+            if (typeof next === 'string') setProblem(next)
+            else show(next)
           })}>
-            <label>One edge on each line: two nodes, then the length
+            <label>One edge on each line: {like}
               <textarea rows={6} value={text} onChange={e => setText(e.target.value)} spellCheck={false} />
             </label>
             <Problem text={problem} />

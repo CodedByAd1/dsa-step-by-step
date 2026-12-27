@@ -4,7 +4,7 @@
   --navy: #053c5e;
   --paper: #e8f0f6;
   --sheet: #ffffff;
-  --ink: #06263b;
+  --ink: #06263b; --on-ink: var(--sheet);
   --soft: #4a6376;
   --line: #bccedb;
   --link: #075c94;
@@ -37,7 +37,7 @@
   color-scheme: dark;
   --paper: #052f4a;
   --sheet: #032136;
-  --ink: #eaf4fb;
+  --ink: #eaf4fb; --on-ink: var(--sheet);
   --soft: #9fbdd1;
   --line: #235272;
   --link: #7cc9f2;

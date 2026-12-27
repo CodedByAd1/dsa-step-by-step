@@ -16,6 +16,34 @@ const words = (s: string) => s.trim().split(/\s+/).join(' ')
 // What each program prints when a student runs it as shown. The sorts all print the same list.
 const prints: Record<string, { py: string; cpp: string; optimized?: string }> = {
   'avl-tree': { py: 'True False', cpp: 'found missing' },
+  'graph-terms-directed-multigraph-weighted': { py: "['A', 'B', 'D'] 3 2 1 True True", cpp: 'ABD 3 2 1 1 1' },
+  'graph-representations-adjacency-matrix-and-list': { py: '0 1 1 0 1 0 1 0 1 1 0 1 0 0 1 0 0 [1, 2] 1 [0, 2] 2 [0, 1, 3] 3 [2]', cpp: '0 1 1 0 1 0 1 0 1 1 0 1 0 0 1 0 0: 1 2 1: 0 2 2: 0 1 3 3: 2' },
+  'graph-representations-adjacency-matrix-and-list optimized': { py: '[0, 2, 4, 7, 8] [1, 2, 0, 2, 0, 1, 3, 2] [0, 1, 3]', cpp: '0 2 4 7 8 1 2 0 2 0 1 3 2 0 1 3' },
+  'path-matrix-warshalls-algorithm': { py: '0 1 1 1 0 0 1 1 0 0 0 1 0 0 0 0', cpp: '0 1 1 1 0 0 1 1 0 0 0 1 0 0 0 0' },
+  'breadth-first-search': { py: "{'A': 0, 'B': 1, 'C': 1, 'D': 2, 'E': 3}", cpp: '0 1 1 2 3' },
+  'depth-first-search': { py: "['A', 'B', 'D', 'C', 'E']", cpp: '0 1 3 2 4' },
+  'connected-components': { py: "{'A': 1, 'B': 1, 'C': 2, 'D': 2, 'E': 3}", cpp: '1 1 2 2 3' },
+  'cycle-detection': { py: 'True False False True', cpp: 'true false false true' },
+  'bipartite-check': { py: "{'A': 0, 'B': 1, 'D': 1, 'C': 0} None", cpp: 'true 0 1 0 1 false' },
+  'topological-sort-dfs': { py: "['B', 'A', 'C', 'D'] None", cpp: '1 0 2 3 0' },
+  'topological-sort-kahn': { py: "['A', 'B', 'C', 'D'] None", cpp: '0 1 2 3 0' },
+  'strongly-connected-components-kosaraju': { py: "[['A', 'C', 'B'], ['D', 'E']]", cpp: '1 1 1 2 2' },
+  'strongly-connected-components-tarjan': { py: "[['E', 'D'], ['C', 'B', 'A']]", cpp: '2 2 2 1 1' },
+  'articulation-points-and-bridges': { py: "['C', 'D'] [('D', 'E'), ('C', 'D')]", cpp: '2 3 3-4 2-3' },
+  'biconnected-components': { py: "[('C', 'D')] [('A', 'B'), ('B', 'C'), ('C', 'A')]", cpp: '2-3 0-1 1-2 2-0' },
+  'euler-path-and-circuit-hierholzer': { py: '[0, 4, 3, 2, 1, 3, 0, 1, 4] None', cpp: '0 4 3 2 1 3 0 1 4 0' },
+  'shortest-paths-in-a-dag': { py: "{'A': 0, 'B': 4, 'C': 2, 'D': 1}", cpp: '0 4 2 1' },
+  'dijkstra-array-version': { py: "{'A': 0, 'B': 7, 'C': 3, 'D': 5} C", cpp: '0 7 3 5 2' },
+  'bellman-ford': { py: '[0, 4, 7, 9] None', cpp: 'true 0 4 7 9 false' },
+  ...Object.fromEntries(['floyd-warshall', 'johnsons-algorithm'].map(s => [s, { py: '0 3 2 4 5 0 -1 1 6 9 0 2 4 7 6 0', cpp: '0 3 2 4 5 0 -1 1 6 9 0 2 4 7 6 0' }])),
+  'a-star-search': { py: "(12, ['A', 'C', 'D'])", cpp: '0 2 3' },
+  'prims-algorithm': { py: "[('A', 'C'), ('C', 'B'), ('B', 'D')] 9", cpp: '0-2 2-1 1-3 9' },
+  'kruskals-algorithm': { py: '[(1, 3), (0, 2), (1, 2)] 9', cpp: '1-3 0-2 1-2 9' },
+  'boruvkas-algorithm': { py: '[(0, 2), (1, 2), (1, 3)] 9', cpp: '0-2 1-3 1-2 9' },
+  ...Object.fromEntries(['ford-fulkerson', 'edmonds-karp', 'dinic'].map(s => [`maximum-flow-${s}`, { py: '12', cpp: '12' }])),
+  'bipartite-matching-augmenting-paths': { py: "[('A', 2), ('B', 1), ('C', 3)]", cpp: '1-0 0-1 2-2' },
+  'bipartite-matching-hopcroft-karp': { py: "[('A', 2), ('B', 1), ('C', 3)]", cpp: '0-1 1-0 2-2' },
+  'assignment-problem-hungarian-method': { py: '[0, 2, 1] 15', cpp: '0 2 1 15' },
   'dijkstra-heap-version': { py: "7 ['A', 'C', 'D']", cpp: '7 0 2 3' },
   'longest-common-subsequence': { py: 'ONE', cpp: 'ONE', optimized: '3' },
   'k-d-tree': { py: '(81, 35)', cpp: '81 35' },
@@ -61,10 +89,12 @@ test('programs', { concurrency: Math.max(4, availableParallelism() - 4) }, async
     t.test('c++ programs are correct', async () => assert.match(await build('tests/programs.cpp', '.cache/bin/all.exe'), /c\+\+ ok/)),
     t.test('python trees are correct', async () => assert.match((await sh('python', ['tests/trees.py'], opts)).stdout, /trees ok/)),
     t.test('c++ trees are correct', async () => assert.match(await build('tests/trees.cpp', '.cache/bin/trees-all.exe'), /trees ok/)),
+    t.test('python graphs are correct', async () => assert.match((await sh('python', ['tests/graphs.py'], opts)).stdout, /graphs ok/)),
+    t.test('c++ graphs are correct', async () => assert.match(await build('tests/graphs.cpp', '.cache/bin/graphs-all.exe'), /graphs ok/)),
   ]
   for (const slug of ready) for (const version of ['readable', 'optimized'] as const) {
     const base = `src/topics/${slug}/${version}`
-    const want = prints[slug] ?? sorted
+    const want = prints[`${slug} ${version}`] ?? prints[slug] ?? sorted
     if (existsSync(new URL(`${base}.py`, root))) {
       jobs.push(t.test(`${base}.py runs as shown`, async () => assert.equal(words((await sh('python', [`${base}.py`], opts)).stdout), (version === 'optimized' && want.optimized) || want.py)))
     }

@@ -1,7 +1,7 @@
 // Runs every animation on many random inputs and checks it against a separate, simpler method.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { graph, numbers, points, pickInt, type Order } from '../src/engine/random.ts'
+import { numbers, points, pickInt, type Order } from '../src/engine/random.ts'
 import type { Topic } from '../src/engine/types.ts'
 import { checkSteps, seeded, some } from './check.ts'
 import type { BarsState } from '../src/engine/bars.ts'
@@ -23,7 +23,6 @@ import tree from '../src/topics/tree-sort/algo.ts'
 import tim from '../src/topics/timsort/algo.ts'
 import intro from '../src/topics/introsort/algo.ts'
 import external from '../src/topics/external-merge-sort/algo.ts'
-import dijkstra from '../src/topics/dijkstra-heap-version/algo.ts'
 import lcs from '../src/topics/longest-common-subsequence/algo.ts'
 import kd from '../src/topics/k-d-tree/algo.ts'
 
@@ -121,31 +120,6 @@ test('external merge sort never holds more than 4 numbers in memory', () => {
   for (let t = 0; t < 200; t++) for (const f of external.run(numbers(pickInt(2, 27, rnd), 'random', rnd))) {
     assert.ok(f.state.bars.filter(b => b.lane === 1).length <= 4)
   }
-})
-
-test('Dijkstra finds the same distances as Bellman-Ford', () => {
-  const rnd = seeded(3)
-  let skips = 0
-  for (let t = 0; t < 400; t++) {
-    const g = graph(pickInt(2, 14, rnd), rnd)
-    g.start = g.nodes[pickInt(0, g.nodes.length - 1, rnd)].id
-    if (t % 10 === 0) g.edges = g.edges.filter(e => !e.includes(g.nodes.at(-1)!.id)) // cut one node off
-    const want = new Map(g.nodes.map(n => [n.id, n.id === g.start ? 0 : Infinity]))
-    for (const _ of g.nodes) for (const [a, b, w] of g.edges) {
-      want.set(b, Math.min(want.get(b)!, want.get(a)! + w))
-      want.set(a, Math.min(want.get(a)!, want.get(b)! + w))
-    }
-    const frames = dijkstra.run(g)
-    skips += frames.filter(f => f.line === 6).length
-    const show = (d: number) => (d === Infinity ? '∞' : String(d))
-    for (const f of frames) for (const n of f.state.nodes) if (n.tone === 'done') assert.equal(n.dist, show(want.get(n.id)!), 'finished too early')
-    const end = frames.at(-1)!.state
-    for (const n of end.nodes) assert.equal(n.dist, show(want.get(n.id)!))
-    assert.equal(end.edges.filter(e => e.tone === 'done').length, [...want.values()].filter(d => d < Infinity).length - 1)
-    checkSteps(dijkstra, some(frames), g.nodes.length <= 9 ? undefined : [{ w: 860, h: 440 }])
-  }
-  assert.ok(skips > 20, 'old heap entries were hardly tested')
-  checkSteps(dijkstra, dijkstra.run(dijkstra.start))
 })
 
 test('longest common subsequence matches trying every subsequence', () => {

@@ -1,3 +1,5 @@
+import type { GraphKind } from './graphs.ts'
+
 /** What a colour means. Each one means the same thing on every page. */
 export type Tone = 'idle' | 'dim' | 'look' | 'move' | 'focus' | 'done' | 'ink' | 'soft' | 'line' | 'sheet' | 'red' | 'black'
 
@@ -76,6 +78,8 @@ export interface Topic<I = any, S = any> {
   }
   /** What the text panel asks for. A field with a list of choices is a menu. `read` returns the input, or a sentence saying how to fix the text. */
   text?: { fields: (string | [name: string, choices: string[]])[]; samples: string[][]; read(texts: string[], max: number): I | string; show(input: I): string[] }
+  /** What the graph panel offers. */
+  graph?: GraphKind
   start: I
   legend: [Tone, string][]
   /** All of it, or only the part that this input runs. */

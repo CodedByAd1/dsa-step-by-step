@@ -1,4 +1,5 @@
 import all from './topics.json' with { type: 'json' }
+import type { GraphKind } from '../engine/graphs.ts'
 import type { Op, OpsInput } from '../engine/types.ts'
 
 export interface TopicInfo { slug: string; name: string; category: string; syllabus: string[] }
@@ -16,14 +17,21 @@ export const ready = [
   'binary-tree-terms-and-types-full-complete-extended', 'binary-tree-array-and-linked-representation', 'traversals-preorder-inorder-postorder-level-order',
   'building-a-tree-from-its-traversals', 'expression-tree', 'threaded-binary-tree', 'binary-search-tree', 'avl-tree', 'red-black-tree', 'splay-tree', 'treap', 'scapegoat-tree',
   'multi-way-search-tree', '2-3-4-tree', 'b-tree', 'b-plus-tree', 'trie', 'compressed-trie-radix-tree', 'ternary-search-tree', 'skip-list', 'disjoint-sets-union-find', 'lowest-common-ancestor',
-  'dijkstra-heap-version', 'longest-common-subsequence', 'k-d-tree',
+  'graph-terms-directed-multigraph-weighted', 'graph-representations-adjacency-matrix-and-list', 'path-matrix-warshalls-algorithm', 'breadth-first-search', 'depth-first-search',
+  'connected-components', 'cycle-detection', 'bipartite-check', 'topological-sort-dfs', 'topological-sort-kahn',
+  'strongly-connected-components-kosaraju', 'strongly-connected-components-tarjan', 'articulation-points-and-bridges', 'biconnected-components', 'euler-path-and-circuit-hierholzer',
+  'shortest-paths-in-a-dag', 'dijkstra-array-version', 'dijkstra-heap-version', 'bellman-ford', 'floyd-warshall',
+  'johnsons-algorithm', 'a-star-search', 'prims-algorithm', 'kruskals-algorithm', 'boruvkas-algorithm',
+  'maximum-flow-ford-fulkerson', 'maximum-flow-edmonds-karp', 'maximum-flow-dinic', 'bipartite-matching-augmenting-paths', 'bipartite-matching-hopcroft-karp',
+  'assignment-problem-hungarian-method',
+  'longest-common-subsequence', 'k-d-tree',
 ]
 
 /** Shown with a picture on the home page. */
 export const featured = ['quick-sort-lomuto-partition', 'doubly-linked-list', 'avl-tree', 'circular-queue', 'dijkstra-heap-version', 'radix-sort', 'longest-common-subsequence', 'k-d-tree', 'b-tree']
 
-/** Only topics that solve the same problem can be compared. `first` is the pair shown at the start, and `start` its input, if not that of the first one. */
-export const groups: { name: string; slugs: string[]; first: [string, string]; start?: OpsInput }[] = [
+/** Only topics that solve the same problem can be compared. `first` is the pair shown at the start, and `start` its input, if not that of the first one. `graph` says which graphs suit all of them. */
+export const groups: { name: string; slugs: string[]; first: [string, string]; start?: OpsInput; graph?: GraphKind }[] = [
   {
     name: 'Sorting',
     // External merge sort is left out: it sorts a file that does not fit in memory, which is a different problem.
@@ -49,6 +57,32 @@ export const groups: { name: string; slugs: string[]; first: [string, string]; s
     start: { ops: [...[10, 20, 30, 40, 50, 60, 70].map((k): Op => ['insert', k]), ['search', 70]] },
   },
   { name: 'Tries', slugs: ['trie', 'compressed-trie-radix-tree', 'ternary-search-tree'], first: ['trie', 'compressed-trie-radix-tree'] },
+  { name: 'Graph searches', slugs: ['breadth-first-search', 'depth-first-search'], first: ['breadth-first-search', 'depth-first-search'] },
+  { name: 'Topological sort', slugs: ['topological-sort-dfs', 'topological-sort-kahn'], first: ['topological-sort-kahn', 'topological-sort-dfs'] },
+  {
+    name: 'Strongly connected components',
+    slugs: ['strongly-connected-components-kosaraju', 'strongly-connected-components-tarjan'],
+    first: ['strongly-connected-components-kosaraju', 'strongly-connected-components-tarjan'],
+  },
+  {
+    name: 'Shortest paths from one node',
+    slugs: ['dijkstra-array-version', 'dijkstra-heap-version', 'bellman-ford'],
+    first: ['dijkstra-heap-version', 'bellman-ford'],
+    // Dijkstra cannot handle negative lengths.
+    graph: { number: 'length', ends: ['Start from'] },
+  },
+  { name: 'Shortest paths between all nodes', slugs: ['floyd-warshall', 'johnsons-algorithm'], first: ['floyd-warshall', 'johnsons-algorithm'] },
+  { name: 'Minimum spanning trees', slugs: ['prims-algorithm', 'kruskals-algorithm', 'boruvkas-algorithm'], first: ['prims-algorithm', 'kruskals-algorithm'], graph: { number: 'length' } },
+  {
+    name: 'Maximum flow',
+    slugs: ['maximum-flow-ford-fulkerson', 'maximum-flow-edmonds-karp', 'maximum-flow-dinic'],
+    first: ['maximum-flow-ford-fulkerson', 'maximum-flow-edmonds-karp'],
+  },
+  {
+    name: 'Bipartite matching',
+    slugs: ['bipartite-matching-augmenting-paths', 'bipartite-matching-hopcroft-karp'],
+    first: ['bipartite-matching-augmenting-paths', 'bipartite-matching-hopcroft-karp'],
+  },
 ]
 
 export const courses = [
