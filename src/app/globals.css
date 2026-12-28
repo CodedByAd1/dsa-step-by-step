@@ -279,8 +279,15 @@ input[type='range'] { accent-color: var(--focus); width: 100%; height: 28px; mar
 .meters i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--focus); }
 
 .bottom { background: #053c5e; color: #d9e8f2; font-size: 1rem; }
-.bottom .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 3rem; padding-block: 2rem; }
+.bottom .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), auto)); justify-content: space-between; gap: 1.8rem 3rem; padding-block: 2.2rem; }
+.bottom h2 { color: #fff; font-size: 1.15rem; margin-bottom: 0.4rem; }
+.bottom p { max-width: 44ch; }
+.bottom ul { list-style: none; margin: 0; padding: 0; }
+.bottom li a { display: inline-block; padding-block: 0.3rem; }
 .bottom a { color: #fff; }
+.contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-top: 0.6rem; }
+.contact a { background: #ffd60a; color: #06263b; border-radius: 6px; padding: 0.55rem 1rem; font-family: var(--lettering); font-weight: 600; text-decoration: none; }
+.contact a:hover { text-decoration: underline; }
 
 /* The box and the buttons need two rows here, so the picture gives up that height. */
 @media (min-width: 961px) and (max-width: 1240px) {

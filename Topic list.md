@@ -1,4 +1,4 @@
-# Topic list for the NIT Raipur CSE visualizer
+# Topic list for the DSA Visualizer
 
 **244 pages:** 163 from your syllabi and 81 extras. Each line is one page on the website. Delete, add or rename anything.
 

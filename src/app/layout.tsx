@@ -1,7 +1,11 @@
 import type { Metadata, Viewport } from 'next'
 import Link from 'next/link'
 import { ThemeToggle } from '../components/ThemeToggle.tsx'
+import { topics } from '../data/registry.ts'
 import './globals.css'
+
+const repo = 'https://github.com/CodedByAd1/dsa-step-by-step'
+const email = 'sahuadi02042005@gmail.com'
 
 export const metadata: Metadata = {
   title: { default: 'DSA Visualizer', template: '%s | DSA Visualizer' },
@@ -33,7 +37,27 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <main id="content">{children}</main>
         <footer className="bottom">
           <div className="wrap">
-            <p><strong>DSA Visualizer</strong><br />A student project for learning data structures and algorithms.</p>
+            <section>
+              <h2>DSA Visualizer</h2>
+              <p>A student project for learning data structures and algorithms one step at a time. It has {topics.length} topics, with moving pictures, pseudocode, and programs in Python and C++. It is free and needs no account.</p>
+            </section>
+            <section>
+              <h2>The project</h2>
+              <ul>
+                <li><Link prefetch={false} href="/#topics">All topics</Link></li>
+                <li><Link prefetch={false} href="/compare">Compare two algorithms</Link></li>
+                <li><a href={repo}>Source code on GitHub</a></li>
+                <li><a href={`${repo}/issues/new`}>Report a mistake</a></li>
+              </ul>
+            </section>
+            <section>
+              <h2>Made by Aditya Kumar Sahu</h2>
+              <ul>
+                <li><a href="https://www.linkedin.com/in/aditya-kumar-sahu-329084330/">LinkedIn</a></li>
+                <li><a href="https://github.com/CodedByAd1">GitHub profile</a></li>
+              </ul>
+              <p className="contact"><a href={`mailto:${email}`}>Contact me</a><span>{email}</span></p>
+            </section>
           </div>
         </footer>
       </body>
