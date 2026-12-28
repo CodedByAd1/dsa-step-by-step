@@ -15,6 +15,8 @@ export interface TreeDot {
   /** A circle around the node, for trees where the colour of the node already means something. */
   ring?: Tone
   edge?: Tone
+  /** The letter on the link to the parent, before a rotation: is this the left or the right child? */
+  side?: 'L' | 'R'
   dash?: boolean
   /** The link points from the child to its parent. */
   climbs?: boolean
@@ -30,6 +32,29 @@ interface Fit {
   /** The final size of a tree that is still growing, so that it does not move while it grows. */
   columns?: number
   levels?: number
+}
+
+type Spot = { x: number; y: number }
+/** L or R beside a link, in the nearest place where it covers nothing. It is square, so that it does not look like a node. */
+function letter(id: string, text: 'L' | 'R', p: Spot, c: Spot, r: number, area: Area, taken: Shape[]): Shape {
+  const length = Math.hypot(p.x - c.x, p.y - c.y)
+  // To the outer side of the link, so up and to the left of a link that goes left.
+  const outer = text === 'L' ? 1 : -1
+  const [ox, oy] = [(outer * (p.y - c.y)) / length, (outer * (c.x - p.x)) / length]
+  let best = { x: 0, y: 0, w: 0, room: -Infinity }
+  for (const w of [clamp(r * 1.15, 14, 20), 14, 12]) for (const far of [5, 9, -5 - w, 14, -9 - w]) for (const along of [0.5, 0.4, 0.6, 0.3, 0.7]) {
+    const x = p.x + (c.x - p.x) * along + ox * (far + w / 2)
+    const y = p.y + (c.y - p.y) * along + oy * (far + w / 2)
+    const free = taken.map(s => {
+      const [dx, dy] = [Math.max(0, Math.abs(s.x - x) - w / 2), Math.max(0, Math.abs(s.y - y) - w / 2)]
+      return s.kind === 'dot' ? Math.hypot(dx, dy) - s.r! : s.kind === 'box' ? Math.hypot(Math.max(0, dx - s.w! / 2), Math.max(0, dy - s.h! / 2)) : Math.hypot(Math.max(0, dx - s.text!.length * 4), Math.max(0, dy - 7))
+    })
+    const room = Math.min(2, x - w / 2 - area.x, area.x + area.w - x - w / 2, y - w / 2 - area.y, ...free)
+    if (room > best.room) best = { x, y, w, room }
+    if (room === 2) return shape()
+  }
+  return shape()
+  function shape(): Shape { return { id: `s:${id}`, kind: 'box', x: best.x, y: best.y, w: best.w, h: best.w, r: 4, tone: 'focus', text, size: best.w * 0.75 } }
 }
 
 export function drawTree(nodes: TreeDot[], area: Area, { largest = 20, part = 0.6, columns, levels }: Fit = {}): Shape[] {
@@ -66,6 +91,13 @@ export function drawTree(nodes: TreeDot[], area: Area, { largest = 20, part = 0.
       : { id: n.key ?? `n:${n.id}`, kind: 'dot', x: c.x, y: c.y, r, tone: n.tone, text: n.text, size })
     if (n.ring) out.push({ id: `r:${n.id}`, kind: 'dot', x: c.x, y: c.y, r: r + 1, tone: n.ring, hollow: true, width: n.ring === 'line' ? 2 : 4 })
     if (n.tag && pitch > 14) out.push({ id: `t:${n.id}`, kind: 'text', x: c.x, y: c.y + r + 9, tone: 'soft', text: n.tag, size: 13 })
+  }
+  const taken = out.filter(s => s.kind !== 'line')
+  for (const n of nodes) {
+    if (!n.side) continue
+    const mark = letter(n.id, n.side, at.get(n.parent!)!, at.get(n.id)!, r, area, taken)
+    taken.push(mark)
+    out.push(mark)
   }
   return out
 }

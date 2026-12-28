@@ -69,7 +69,7 @@ struct RedBlackTree {
                 node = grand;                                // look again two levels higher
             } else {
                 if ((parent->left == node) != (grand->left == parent)) {
-                    rotateUp(node);                          // bring the red pair into one line
+                    rotateUp(node);                          // LR becomes LL, RL becomes RR
                     parent = node;
                 }
                 rotateUp(parent);
@@ -113,7 +113,7 @@ struct RedBlackTree {
             Node* near = leftIsShort ? sibling->left : sibling->right;
             Node* far = leftIsShort ? sibling->right : sibling->left;
             if (isRed(near) || isRed(far)) {
-                if (!isRed(far)) {                           // bring the red node to the outside
+                if (!isRed(far)) {                           // LR becomes LL, RL becomes RR
                     rotateUp(near);
                     far = sibling;
                     sibling = near;

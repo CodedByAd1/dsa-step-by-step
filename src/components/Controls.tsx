@@ -7,12 +7,14 @@ const ICONS = {
   next: 'M7 5l10 7-10 7z',
   play: 'M7 4l13 8-13 8z',
   pause: 'M8 5v14M16 5v14',
+  sound: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
+  mute: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5',
 }
 export function Icon({ name }: { name: keyof typeof ICONS }) {
   return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name]} /></svg>
 }
 
-export function Controls({ play }: { play: Playback }) {
+export function Controls({ play, voice }: { play: Playback; voice?: { on: boolean; toggle?: () => void } }) {
   const { at, last } = play
   return (
     <div className="controls" role="group" aria-label="Playback">
@@ -36,6 +38,7 @@ export function Controls({ play }: { play: Playback }) {
           </select>
         </label>
       </div>
+      {voice?.toggle && <button type="button" className="voice" title="Read each step aloud" aria-pressed={voice.on} onClick={voice.toggle}><Icon name={voice.on ? 'sound' : 'mute'} /><span>Voice</span></button>}
     </div>
   )
 }

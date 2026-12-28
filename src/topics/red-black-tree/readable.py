@@ -71,7 +71,7 @@ class RedBlackTree:
                 node = grand                             # look again two levels higher
             else:
                 if (parent.left is node) != (grand.left is parent):
-                    self.rotate_up(node)                 # bring the red pair into one line
+                    self.rotate_up(node)                 # LR becomes LL, RL becomes RR
                     parent = node
                 self.rotate_up(parent)
                 parent.red, grand.red = False, True
@@ -107,7 +107,7 @@ class RedBlackTree:
             near, far = (sibling.left, sibling.right) if left_is_short else (sibling.right, sibling.left)
             if is_red(near) or is_red(far):
                 if not is_red(far):
-                    self.rotate_up(near)                 # bring the red node to the outside
+                    self.rotate_up(near)                 # LR becomes LL, RL becomes RR
                     sibling, far = near, sibling
                 self.rotate_up(sibling)
                 sibling.red = parent.red

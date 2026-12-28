@@ -1,6 +1,6 @@
 import type { OpsInput, Topic } from '../../engine/types.ts'
 import { codeFor } from '../../engine/lists.ts'
-import { drawSearchTree, inserts, type Node, searchTree, treeActions, treeInput, treeOps, type TreeState } from '../../engine/searchtree.ts'
+import { drawSearchTree, inserts, type Node, searchTree, sideL, treeActions, treeInput, treeOps, type TreeState } from '../../engine/searchtree.ts'
 import { plural } from '../../engine/record.ts'
 
 function run({ ops }: OpsInput) {
@@ -17,23 +17,25 @@ function run({ ops }: OpsInput) {
       const top = parent.up
       if (!top) {
         t.paint([node, 'move'], [parent, 'look'])
-        t.say(at + 2, `${parent.key} is the root, so one rotation is left. This step is called zig.`)
+        t.letters(node)
+        t.say(at + 2, `${parent.key} is the root, so one rotation is left. ${node.key} is its ${sideL(node)} child. With only one letter, this step is called zig.`)
         t.lift(node)
         t.paint([node, 'done'], [parent, 'look'])
         t.say(at + 3, `Rotate ${node.key} above ${parent.key}. Now ${node.key} is the root.`)
         continue
       }
       const same = (parent.left === node) === (top.left === parent)
-      const side = (left: boolean) => (left ? 'left' : 'right')
       t.paint([node, 'move'], [parent, 'look'], [top, 'focus'])
+      const kind = t.letters(parent, node)
       t.say(at + (same ? 4 : 6), same
-        ? `${node.key} is a ${side(parent.left === node)} child, and so is its parent ${parent.key}. Two steps the same way are called zig-zig: the parent goes up first.`
-        : `${node.key} is a ${side(parent.left === node)} child, but its parent ${parent.key} is a ${side(top.left === parent)} child. This is called zig-zag: ${node.key} goes up twice.`)
+        ? `${parent.key} is a ${sideL(parent)} child, and so is ${node.key}. This is the ${kind} case. Splay trees call it zig-zig: the parent goes up first.`
+        : `${parent.key} is a ${sideL(parent)} child, but ${node.key} is a ${sideL(node)} child. This is the ${kind} case. Splay trees call it zig-zag: ${node.key} goes up twice.`)
       t.lift(same ? parent : node)
-      t.say(at + (same ? 5 : 7), `Rotate ${same ? parent.key : node.key} above ${same ? top.key : parent.key}.`)
+      t.letters(node)
+      t.say(at + (same ? 5 : 7), `First rotation of the ${kind} case: rotate ${same ? parent.key : node.key} above ${same ? top.key : parent.key}. Next, ${node.key} goes up above ${node.up!.key}.`)
       t.lift(node)
       t.paint([node, node.up ? 'move' : 'done'], [parent, 'look'], [top, 'focus'])
-      t.say(at + (same ? 5 : 7), `Rotate ${node.key} above ${same ? parent.key : top.key}. ${node.up ? `${node.key} is two levels higher now.` : `Now ${node.key} is the root.`}`)
+      t.say(at + (same ? 5 : 7), `Second rotation: rotate ${node.key} above ${same ? parent.key : top.key}. ${node.up ? `${node.key} is two levels higher now.` : `Now ${node.key} is the root.`}`)
     }
   }
   /** After a search that fails, the last node on the way is splayed. That pays for the long walk. */

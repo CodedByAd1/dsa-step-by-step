@@ -5,8 +5,8 @@ export const about: About = {
   picture: 'A pile of papers on a desk. You pull out the one you need and put it back on top. After a while, the papers you need every day are always near the top.',
   how: [
     'Search as in any search tree. Then splay the last node you reached: rotate it up until it is the root.',
-    'Look at the node, its parent and its grandparent. If both steps go to the same side, rotate the parent up first, and then the node.',
-    'If the steps go to different sides, rotate the node up twice. If there is no grandparent, one rotation is enough.',
+    'Look at the node, its parent and its grandparent. If both steps go to the same side (LL or RR), rotate the parent up first, and then the node.',
+    'If the steps go to different sides (LR or RL), rotate the node up twice. If there is no grandparent, one rotation is enough.',
     'Rotating the parent first matters. It makes a long way about half as long for all nodes on it.',
   ],
   cost: [

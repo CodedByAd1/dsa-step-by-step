@@ -40,12 +40,12 @@ def rebalance(node):
     update(node)
     if balance(node) > 1:            # leans left
         if balance(node.left) < 0:
-            node.left = rotate_left(node.left)
-        return rotate_right(node)
+            node.left = rotate_left(node.left)      # LR becomes LL
+        return rotate_right(node)    # LL
     if balance(node) < -1:           # leans right
         if balance(node.right) > 0:
-            node.right = rotate_right(node.right)
-        return rotate_left(node)
+            node.right = rotate_right(node.right)   # RL becomes RR
+        return rotate_left(node)     # RR
     return node
 
 

@@ -1,6 +1,6 @@
 import type { OpsInput, Topic } from '../../engine/types.ts'
 import { codeFor } from '../../engine/lists.ts'
-import { drawSearchTree, inserts, missing, type Node, search, searchCode, searchTree, treeInput, treeOps, type TreeState } from '../../engine/searchtree.ts'
+import { drawSearchTree, inserts, missing, type Node, search, searchCode, searchTree, sideL, treeInput, treeOps, type TreeState } from '../../engine/searchtree.ts'
 import { plural } from '../../engine/record.ts'
 
 const height = (n: Node | null) => (n ? n.height : 0)
@@ -32,18 +32,27 @@ function run({ ops }: OpsInput) {
       const leftHeavy = b > 1
       const child = (leftHeavy ? node.left : node.right)!
       const double = leftHeavy ? balance(child) < 0 : balance(child) > 0
-      t.paint([node, 'move'], [child, 'focus'])
-      t.say(at + (leftHeavy ? 3 : 6), `${sides} The balance is ${signed(b)}, so ${node.key} leans too far ${leftHeavy ? 'left' : 'right'} and needs ${double ? 'two rotations' : 'one rotation'}.`)
+      t.paint([node, 'move'])
+      t.say(at + (leftHeavy ? 3 : 6), `${sides} The balance is ${signed(b)}, so ${node.key} leans too far ${leftHeavy ? 'left' : 'right'}.`)
+
+      // The case is named after the two links on the taller side.
+      const grandchild = (leftHeavy === double ? child.right : child.left)!
+      const [first, last] = leftHeavy ? ['left', 'right'] : ['right', 'left']
+      t.paint([node, 'move'], [child, 'focus'], [grandchild, 'focus'])
+      const kind = t.letters(child, grandchild)
+      const why = balance(child) ? `the taller side of ${child.key} is ${sideL(grandchild)}` : `both sides of ${child.key} are equal, which counts as ${sideL(grandchild)}`
+      t.say(at + (leftHeavy ? 5 : 8) - Number(double), `The taller side of ${node.key} is ${sideL(child)}, and ${why}. This is the ${kind} case: rotate ${double ? `${child.key} ${first}, then ` : ''}${node.key} ${last}.`)
       let top = child
       if (double) {
-        top = (leftHeavy ? child.right : child.left)!
+        top = grandchild
         lift(top)
         t.paint([node, 'move'], [child, 'focus'], [top, 'focus'])
-        t.say(at + (leftHeavy ? 4 : 7), `${child.key} leans the other way, so first rotate ${child.key} ${leftHeavy ? 'left' : 'right'}. ${top.key} moves up.`)
+        const now = t.letters(top, child)
+        t.say(at + (leftHeavy ? 4 : 7), `First rotation of the ${kind} case: rotate ${child.key} ${first}. ${top.key} moves up. Now both letters are ${now[0]}, as in the ${now} case.`)
       }
       lift(top)
       t.paint([node, 'move'], [top, 'done'])
-      t.say(at + (leftHeavy ? 5 : 8), `Rotate ${node.key} ${leftHeavy ? 'right' : 'left'}. ${top.key} moves up and ${node.key} moves down, so this part is balanced again.`)
+      t.say(at + (leftHeavy ? 5 : 8), `${double ? `Second rotation of the ${kind} case` : `${kind} case`}: rotate ${node.key} ${last}. ${top.key} moves up and ${node.key} moves down, so this part is balanced again.`)
       node = top
     }
   }
@@ -82,10 +91,10 @@ const rebalanceCode = [
   '  update the height of node',
   '  balance = height(left) - height(right)',
   '  if balance > 1',
-  '    if left leans right, rotateLeft(left)',
+  '    if left leans right (LR), rotateLeft(left)',
   '    rotateRight(node)',
   '  if balance < -1',
-  '    if right leans left, rotateRight(right)',
+  '    if right leans left (RL), rotateRight(right)',
   '    rotateLeft(node)',
 ]
 const topic: Topic<OpsInput, TreeState> = {

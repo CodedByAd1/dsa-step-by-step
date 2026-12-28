@@ -8,6 +8,7 @@ export const about: About = {
     'Every node has a balance: the height of its left side minus the height of its right side. It must be −1, 0 or +1.',
     'After an insert or delete, walk back up to the root and check the balance of each node.',
     'If a balance reaches +2 or −2, one or two rotations around that node fix it without breaking the order of the keys.',
+    'To choose the rotation, take the taller side twice, starting at that node, and note L for left and R for right. LL needs one right rotation, and RR needs one left rotation. LR and RL need two: the first one turns them into LL or RR.',
   ],
   cost: [
     { name: 'Search', value: 'O(log n)', why: 'The height never goes above about 1.44 × log₂ n.' },

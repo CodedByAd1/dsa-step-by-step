@@ -7,6 +7,7 @@ export const about: About = {
     'The root is black. A red node never has a red child. Every way from a node down to an empty place passes the same number of black nodes.',
     'So the longest way down, red and black in turn, is at most twice as long as the shortest way, which is all black.',
     'A new node starts red. If its parent is red too, look at the uncle, the other child of the grandparent. A red uncle: change the colours and look again two levels higher. A black uncle: one or two rotations, and it is done.',
+    'To choose the rotation, go from the grandparent to the parent and on to the new node, and note L for left and R for right. LL and RR need one rotation. LR and RL need two: the first one turns them into LL or RR.',
     'After a black node is deleted, one side has a black node too few. A red node nearby is recoloured or rotated over to fill the gap.',
   ],
   cost: [

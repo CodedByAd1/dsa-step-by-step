@@ -34,6 +34,11 @@ export const treeOps = { word: 'tree', actions: treeActions, full }
 export const treeInput = { kind: 'ops' as const, min: 1, max: 31, phoneMax: 15, pairMax: 20 }
 export const inserts = (...keys: number[]) => keys.map((k): Op => ['insert', k])
 
+/** Is this node a left or a right child? */
+export const sideOf = (n: Node) => (n.up!.left === n ? 'left' : 'right')
+const letter = (n: Node) => (n.up!.left === n ? 'L' : 'R')
+export const sideL = (n: Node) => `${sideOf(n)} (${letter(n)})`
+
 export const size = (n: Node | null): number => (n ? size(n.left) + 1 + size(n.right) : 0)
 export const lowest = (n: Node): Node => (n.left ? lowest(n.left) : n)
 export const listed = (keys: number[]) => (keys.length > 9 ? `${keys.slice(0, 7).join(', ')} and ${keys.length - 7} more` : keys.join(', '))
@@ -48,11 +53,19 @@ export function searchTree(names: string[], show: (n: Node, tone: Tone | undefin
     tones: new Map<number, Tone>(),
     /** Links that were followed, by the key below them. */
     edges: new Set<number>(),
+    /** Links that show whether they go left or right, by the key below them. */
+    sides: new Set<number>(),
     hand: null as TreeState['hand'],
     size: () => size(t.root),
     count(name: string, by = 1) { counts[name] += by },
     paint(...tones: [Node | number | null | undefined, Tone][]) {
       t.tones = new Map(tones.flatMap(([n, tone]) => (n ? [[typeof n === 'number' ? n : n.key, tone] as const] : [])))
+      t.sides.clear()
+    },
+    /** Puts L or R on the links above these nodes, and returns the letters. Call it after paint. */
+    letters(...below: Node[]) {
+      t.sides = new Set(below.map(n => n.key))
+      return below.map(letter).join('')
     },
     say, play, walk, put, swap, lift, cut,
   }
@@ -62,7 +75,8 @@ export function searchTree(names: string[], show: (n: Node, tone: Tone | undefin
       if (!n) return
       visit(n.left, depth + 1)
       const tone = t.tones.get(n.key)
-      nodes.push({ id: String(n.key), text: String(n.key), order: nodes.length, depth, parent: n.up ? String(n.up.key) : undefined, tone: tone ?? 'idle', edge: t.edges.has(n.key) ? 'focus' : undefined, ...show(n, tone) })
+      const side = t.sides.has(n.key) && n.up ? letter(n) : undefined
+      nodes.push({ id: String(n.key), text: String(n.key), order: nodes.length, depth, parent: n.up ? String(n.up.key) : undefined, tone: tone ?? 'idle', edge: side || t.edges.has(n.key) ? 'focus' : undefined, side, ...show(n, tone) })
       visit(n.right, depth + 1)
     }
     visit(t.root, 0)
@@ -82,6 +96,7 @@ export function searchTree(names: string[], show: (n: Node, tone: Tone | undefin
       for (const n of names) counts[n] = 0
       t.tones.clear()
       t.edges.clear()
+      t.sides.clear()
       t.hand = null
     })
   }

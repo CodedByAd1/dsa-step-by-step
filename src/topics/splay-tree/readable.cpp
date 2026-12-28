@@ -42,7 +42,7 @@ struct SplayTree {
             if (!grand) {
                 rotateUp(node);
             } else if ((parent->left == node) == (grand->left == parent)) {
-                rotateUp(parent);                // both on the same side: the parent goes first
+                rotateUp(parent);                // LL or RR: the parent goes first
                 rotateUp(node);
             } else {
                 rotateUp(node);

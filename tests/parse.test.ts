@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { bestVoice, spoken } from '../src/lib/speech.ts'
 import assert from 'node:assert/strict'
 import { parseBrackets, parseInfix, parseNumbers, parsePostfix, spaced } from '../src/engine/parse.ts'
 import { toRgb } from '../src/engine/paint.ts'
@@ -111,4 +112,15 @@ test('every colour in the pictures is strong enough for a projector', () => {
       if (tone !== 'line') assert.ok(contrast(c[tone], c[`on-${tone}`]) >= 4.5, `${theme}: a number on ${tone} has a contrast of only ${contrast(c[tone], c[`on-${tone}`]).toFixed(2)}`)
     }
   }
+})
+
+test('signs are read as words, and the best English voice is chosen', () => {
+  assert.equal(spoken('The balance is −1, not +2. 7 − 3 is fine.'), 'The balance is minus 1, not plus 2. 7 minus 3 is fine.')
+  const v = (name: string, lang: string, localService = true) => ({ name, lang, localService })
+  assert.equal(bestVoice([v('Hans', 'de-DE')]), undefined)
+  assert.equal(bestVoice([v('Google', 'en-US', false), v('Zira', 'en-US'), v('Heera', 'en-IN')])!.name, 'Heera')
+  assert.equal(bestVoice([v('Google', 'en-US', false), v('Zira', 'en-US')])!.name, 'Zira')
+  const mixed = [v('Heera', 'en-IN'), v('Google', 'hi-IN', false)]
+  assert.deepEqual([bestVoice(mixed)!.name, bestVoice(mixed, true)!.name], ['Heera', 'Google'])
+  assert.equal(bestVoice([v('Zira', 'en-US'), v('Aria Natural', 'en-US', false)])!.name, 'Aria Natural')
 })

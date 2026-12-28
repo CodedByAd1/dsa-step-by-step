@@ -1,7 +1,7 @@
 import type { OpsInput, Topic } from '../../engine/types.ts'
 import { codeFor } from '../../engine/lists.ts'
 import { chance } from '../../engine/random.ts'
-import { drawSearchTree, inserts, missing, type Node, search, searchCode, searchTree, treeInput, treeOps, type TreeState } from '../../engine/searchtree.ts'
+import { drawSearchTree, inserts, missing, type Node, search, searchCode, searchTree, sideL, treeInput, treeOps, type TreeState } from '../../engine/searchtree.ts'
 
 const drawn = Array.from({ length: 99 }, (_, i) => i + 1).sort((a, b) => chance(a) - chance(b))
 /** A priority from 1 to 99. A key always gets the same one, so that going back a step never changes the tree. */
@@ -24,7 +24,8 @@ function run({ ops }: OpsInput) {
       while (node.up && of(node) > of(node.up)) {
         const parent = node.up
         t.paint([node, 'move'], [parent, 'look'])
-        t.say(4, `${key} has priority ${of(node)}, and its parent ${parent.key} has only ${of(parent)}. The higher priority must be on top.`)
+        t.letters(node)
+        t.say(4, `${key} has priority ${of(node)}, and its parent ${parent.key} has only ${of(parent)}, so ${key} must go up. It is the ${sideL(node)} child, so rotate it to the ${parent.left === node ? 'right' : 'left'}.`)
         t.lift(node)
         t.paint([node, 'move'], [parent, 'focus'])
         t.say(5, `Rotate ${key} above ${parent.key}. The keys are still in sorted order from left to right.`)
@@ -45,7 +46,8 @@ function run({ ops }: OpsInput) {
         const { left, right } = node!
         const up = !right || (left && of(left) >= of(right)) ? left! : right
         t.paint([node, 'move'], [left, 'look'], [right, 'look'])
-        if (left && right) t.say(3, `Its children are ${left.key} with priority ${of(left)} and ${right.key} with priority ${of(right)}. The higher one, ${up.key}, must go up.`)
+        t.letters(up)
+        t.say(3, `${left && right ? `Its children are ${left.key} with priority ${of(left)} and ${right.key} with priority ${of(right)}. The higher one, ${up.key}, must go up.` : `Its only child, ${up.key}, must go up.`} It is the ${sideL(up)} child, so rotate it to the ${up === left ? 'right' : 'left'}.`)
         t.lift(up)
         t.paint([node, 'move'], [up, 'focus'])
         t.say(4, `Rotate ${up.key} above ${key}, so ${key} goes down one level.`)

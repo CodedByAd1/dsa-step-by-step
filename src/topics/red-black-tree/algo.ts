@@ -1,6 +1,6 @@
 import type { OpsInput, Topic } from '../../engine/types.ts'
 import { codeFor } from '../../engine/lists.ts'
-import { drawSearchTree, inserts, missing, type Node, search, searchCode, searchTree, treeInput, treeOps, type TreeState } from '../../engine/searchtree.ts'
+import { drawSearchTree, inserts, missing, type Node, search, type SearchTree, searchCode, searchTree, sideL, treeInput, treeOps, type TreeState } from '../../engine/searchtree.ts'
 import { plural } from '../../engine/record.ts'
 
 const red = (n: Node | null | undefined) => !!n?.red
@@ -8,7 +8,7 @@ const red = (n: Node | null | undefined) => !!n?.red
 const blacks = (n: Node | null): number => (n ? blacks(n.left) + (n.red ? 0 : 1) : 0)
 
 function run({ ops }: OpsInput) {
-  const t = searchTree(['Comparisons', 'Rotations'], (n, tone) => ({ tone: n.red ? 'red' : 'black', ring: tone ?? 'line', tag: n.red ? 'R' : 'B' }))
+  const t: SearchTree = searchTree(['Comparisons', 'Rotations'], (n, tone) => ({ tone: n.red ? 'red' : 'black', ring: tone ?? 'line', tag: t.sides.size ? undefined : n.red ? 'R' : 'B' })) // R must not mean both red and right
 
   function repair(node: Node) {
     while (red(node.up)) {
@@ -28,18 +28,23 @@ function run({ ops }: OpsInput) {
         continue
       }
       t.say(7, `${clash} ${uncle ? `${uncle.key} is black` : 'That place is empty, which counts as black'}, so a rotation is needed.`)
+      const double = (node === parent.left) !== left
+      t.paint([node, 'look'], [parent, 'look'], [top, 'focus'])
+      const kind = t.letters(parent, node)
+      t.say(double ? 8 : 9, `From ${top.key}, go ${sideL(parent)} to ${parent.key}, then ${sideL(node)} to ${node.key}. This is the ${kind} case: rotate ${double ? `${node.key} above ${parent.key}, then above ${top.key}` : `${parent.key} above ${top.key}`}.`)
       let middle = parent
-      if ((node === parent.left) !== left) {
+      if (double) {
         t.lift(node)
         middle = node
-        t.paint([node, 'look'], [parent, 'look'])
-        t.say(8, `${node.key} is between ${parent.key} and ${top.key}. Rotate it above ${parent.key} first, so that the two red nodes lean the same way.`)
+        t.paint([node, 'look'], [parent, 'look'], [top, 'focus'])
+        const now = t.letters(node, parent)
+        t.say(8, `First rotation of the ${kind} case: rotate ${node.key} above ${parent.key}. Now both letters are ${now[0]}, as in the ${now} case.`)
       }
       t.lift(middle)
       middle.red = false
       top.red = true
       t.paint([middle, 'done'], [top, 'focus'])
-      t.say(9, `Rotate ${middle.key} above ${top.key} and swap their colours. ${middle.key} is black now, so no red node has a red child here.`)
+      t.say(9, `${double ? `Second rotation of the ${kind} case` : `${kind} case`}: rotate ${middle.key} above ${top.key} and swap their colours. ${middle.key} is black now, so no red node has a red child here.`)
       break
     }
     if (t.root!.red) {
@@ -58,11 +63,14 @@ function run({ ops }: OpsInput) {
       t.paint([top, 'look'], [mate, 'focus'])
       t.say(7, `The ${side} side of ${top.key} is now one black node short. Its other child, ${mate.key}, can help.`)
       if (mate.red) {
+        t.paint([top, 'look'], [mate, 'focus'])
+        t.letters(mate)
+        t.say(8, `${mate.key} is red, so it has to go up first. It is the ${sideL(mate)} child of ${top.key}, so rotate it to the ${side}.`)
         t.lift(mate)
         mate.red = false
         top.red = true
         t.paint([mate, 'done'], [top, 'look'])
-        t.say(8, `${mate.key} is red. Rotate it above ${top.key} and swap their colours. That repairs nothing yet, but ${top.key} now has a black child to work with.`)
+        t.say(8, `Rotate ${mate.key} above ${top.key} and swap their colours. That repairs nothing yet, but ${top.key} now has a black child to work with.`)
         mate = (left ? top.right : top.left)!
       }
       const [near, far] = left ? [mate.left, mate.right] : [mate.right, mate.left]
@@ -80,12 +88,18 @@ function run({ ops }: OpsInput) {
         top = top.up
         continue
       }
-      if (!red(far)) {
+      const double = !red(far)
+      const child = (double ? near : far)!
+      t.paint([top, 'look'], [mate, 'focus'], [child, 'focus'])
+      const kind = t.letters(mate, child)
+      t.say(double ? 14 : 15, `From ${top.key}, go ${sideL(mate)} to ${mate.key}, then ${sideL(child)} to its red child ${child.key}. This is the ${kind} case: rotate ${double ? `${child.key} above ${mate.key}, then above ${top.key}` : `${mate.key} above ${top.key}`}.`)
+      if (double) {
         t.lift(near!)
         near!.red = false
         mate.red = true
-        t.paint([near, 'done'], [mate, 'focus'], [top, 'look'])
-        t.say(14, `The red child of ${mate.key} is ${near!.key}, on the inner side. Rotate ${near!.key} above ${mate.key} and swap their colours, so that the red node is on the outside.`)
+        t.paint([near, 'focus'], [mate, 'focus'], [top, 'look'])
+        const now = t.letters(near!, mate)
+        t.say(14, `First rotation of the ${kind} case: rotate ${near!.key} above ${mate.key} and swap their colours. Now both letters are ${now[0]}, as in the ${now} case.`)
         mate = near!
       }
       const outer = (left ? mate.right : mate.left)!
@@ -93,7 +107,7 @@ function run({ ops }: OpsInput) {
       mate.red = top.red
       top.red = outer.red = false
       t.paint([mate, 'done'], [top, 'focus'], [outer, 'focus'])
-      return t.say(15, `Rotate ${mate.key} above ${top.key}. ${mate.key} takes the colour of ${top.key}, and ${top.key} and ${outer.key} become black. The ${side} side has its black node back.`)
+      return t.say(15, `${double ? `Second rotation of the ${kind} case` : `${kind} case`}: rotate ${mate.key} above ${top.key}. ${mate.key} takes the colour of ${top.key}, and ${top.key} and ${outer.key} become black. The ${side} side has its black node back.`)
     }
   }
 
@@ -151,8 +165,8 @@ const topic: Topic<OpsInput, TreeState> = {
       '      swap colours with the grandparent',
       '      node = grandparent',
       '    else',
-      '      rotate node to the outside, if needed',
-      '      rotate the parent up, swap colours',
+      '      if LR or RL, rotate node up',
+      '      rotate the upper one up, swap colours',
       '  colour the root black',
     ],
     delete: [
@@ -170,8 +184,8 @@ const topic: Topic<OpsInput, TreeState> = {
       '      if the parent is red, make it black, return',
       '      go one level up',
       '    else',
-      '      rotate the red child outside, if needed',
-      '      rotate the sibling up, recolour, return',
+      '      if LR or RL, rotate the red child up',
+      '      rotate the upper one up, recolour, return',
     ],
   }, 'insert'),
   run,

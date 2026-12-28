@@ -38,7 +38,7 @@ class SplayTree:
             if grand is None:
                 self.rotate_up(node)
             elif (parent.left is node) == (grand.left is parent):
-                self.rotate_up(parent)           # both on the same side: the parent goes first
+                self.rotate_up(parent)           # LL or RR: the parent goes first
                 self.rotate_up(node)
             else:
                 self.rotate_up(node)

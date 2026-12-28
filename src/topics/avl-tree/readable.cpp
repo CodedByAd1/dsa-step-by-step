@@ -39,12 +39,12 @@ Node* rotateLeft(Node* x) {
 Node* rebalance(Node* node) {
     update(node);
     if (balance(node) > 1) {             // leans left
-        if (balance(node->left) < 0) node->left = rotateLeft(node->left);
-        return rotateRight(node);
+        if (balance(node->left) < 0) node->left = rotateLeft(node->left);       // LR becomes LL
+        return rotateRight(node);        // LL
     }
     if (balance(node) < -1) {            // leans right
-        if (balance(node->right) > 0) node->right = rotateRight(node->right);
-        return rotateLeft(node);
+        if (balance(node->right) > 0) node->right = rotateRight(node->right);   // RL becomes RR
+        return rotateLeft(node);         // RR
     }
     return node;
 }
