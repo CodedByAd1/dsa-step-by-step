@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 }
 export const viewport: Viewport = { themeColor: '#053c5e' }
 
-// Runs before anything is drawn, so a dark page never flashes white.
-const theme = `document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')`
+// Light, unless the reader chose dark here before. Runs before anything is drawn, so a dark page never flashes white.
+const theme = `document.documentElement.dataset.theme=localStorage.theme||'light'`
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
